@@ -34,28 +34,31 @@ export default function MenuFiltersBar({
     (filters.rating > 0 ? 1 : 0);
 
   return (
-    <div className="sticky top-20 sm:top-24 z-20 bg-white rounded-xl border p-4 mb-6 shadow-sm" style={{ borderColor: "var(--gray-mid)" }}>
-      <div className="flex flex-col sm:flex-row gap-3">
+    <div className="sm:sticky sm:top-24 z-20 bg-white rounded-xl border p-3 sm:p-4 mb-6 shadow-sm" style={{ borderColor: "var(--gray-mid)" }}>
+      <div className="flex flex-col md:flex-row gap-2 sm:gap-3">
         {/* Search */}
-        <div className="flex-1 flex items-center gap-3 px-4 py-2.5 rounded-lg border" style={{ borderColor: "var(--gray-mid)" }}>
-          <Search className="w-5 h-5" style={{ color: "var(--text-muted)" }} />
+        <div className="flex-1 min-w-0 flex items-center gap-3 px-3 sm:px-4 py-2.5 rounded-lg border" style={{ borderColor: "var(--gray-mid)" }}>
+          <Search className="w-5 h-5 shrink-0" style={{ color: "var(--text-muted)" }} />
           <input
             type="text"
             value={filters.search}
             onChange={(e) => onFiltersChange({ ...filters, search: e.target.value })}
             placeholder="Search dishes, ingredients..."
-            className="flex-1 outline-none text-sm"
+            className="flex-1 min-w-0 outline-none text-base sm:text-sm"
             style={{ color: "var(--black)" }}
           />
         </div>
 
+        {/* Sort, filters and view controls share one row on phones */}
+        <div className="flex items-stretch gap-2 sm:gap-3">
         {/* Sort Dropdown */}
-        <div className="flex items-center gap-2 px-4 py-2.5 rounded-lg border" style={{ borderColor: "var(--gray-mid)" }}>
-          <ArrowUpDown className="w-4 h-4" style={{ color: "var(--text-muted)" }} />
+        <div className="flex-1 md:flex-none min-w-0 flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-lg border" style={{ borderColor: "var(--gray-mid)" }}>
+          <ArrowUpDown className="w-4 h-4 shrink-0" style={{ color: "var(--text-muted)" }} />
           <select
             value={filters.sortBy}
             onChange={(e) => onFiltersChange({ ...filters, sortBy: e.target.value as SortOption })}
-            className="outline-none text-sm font-semibold cursor-pointer bg-transparent"
+            className="w-full min-w-0 outline-none text-sm font-semibold cursor-pointer bg-transparent"
+            aria-label="Sort dishes"
             style={{ color: "var(--black)" }}
           >
             {SORT_OPTIONS.map((option) => (
@@ -69,7 +72,8 @@ export default function MenuFiltersBar({
         {/* Advanced Filters Button */}
         <button
           onClick={onShowFilters}
-          className="relative flex items-center gap-2 px-4 py-2.5 rounded-lg font-semibold text-sm transition-all hover:opacity-80"
+          aria-label="Filters"
+          className="relative shrink-0 flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-lg font-semibold text-sm transition-all hover:opacity-80"
           style={{
             border: `2px solid ${activeFiltersCount > 0 ? "var(--red)" : "var(--gray-mid)"}`,
             background: activeFiltersCount > 0 ? "rgba(217,4,41,0.05)" : "white",
@@ -86,7 +90,7 @@ export default function MenuFiltersBar({
         </button>
 
         {/* View Mode Toggle */}
-        <div className="flex items-center gap-1 p-1 rounded-lg" style={{ border: "1px solid var(--gray-mid)" }}>
+        <div className="flex shrink-0 items-center gap-1 p-1 rounded-lg" style={{ border: "1px solid var(--gray-mid)" }}>
           <button
             onClick={() => onViewModeChange("grid")}
             className="p-2 rounded transition-all"
@@ -111,6 +115,7 @@ export default function MenuFiltersBar({
           >
             <LayoutGrid className="w-4 h-4" style={{ color: viewMode === "compact" ? "white" : "var(--text-muted)" }} />
           </button>
+        </div>
         </div>
       </div>
 

@@ -60,9 +60,9 @@ export default function HeroContent() {
       {/* Subheadline */}
       <motion.p
         {...fadeUp(0.3)}
-        className="mb-5 max-w-100"
+        className="mb-5 max-w-md"
         style={{
-          fontSize: "clamp(0.8rem, 1.1vw, 0.9rem)",
+          fontSize: "clamp(0.9rem, 1.1vw, 0.95rem)",
           lineHeight: 1.65,
           color: "rgba(255,255,255,0.55)",
         }}
@@ -72,7 +72,7 @@ export default function HeroContent() {
       </motion.p>
 
       {/* Star rating */}
-      <motion.div {...fadeUp(0.4)} className="flex items-center gap-2 mb-7">
+      <motion.div {...fadeUp(0.4)} className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-7">
         <div className="flex items-center gap-0.5">
           {[...Array(5)].map((_, i) => (
             <svg key={i} className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="var(--red)">
@@ -80,7 +80,7 @@ export default function HeroContent() {
             </svg>
           ))}
         </div>
-        <span style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.5)", fontWeight: 600 }}>
+        <span style={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.6)", fontWeight: 600 }}>
           Rated by Thousands of Satisfied Customers
         </span>
       </motion.div>

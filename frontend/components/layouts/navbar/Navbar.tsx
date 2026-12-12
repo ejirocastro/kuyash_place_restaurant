@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { Heart, User } from "lucide-react";
 import { IMAGES } from "@/lib/assets/images";
@@ -13,6 +14,7 @@ import NavLinks from "./NavLinks";
 import MobileMenu from "./MobileMenu";
 
 export default function Navbar() {
+  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled]     = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -21,6 +23,16 @@ export default function Navbar() {
   const { getTotalItems: getWishlistCount } = useWishlistStore();
   const cartCount = getTotalItems();
   const wishlistCount = getWishlistCount();
+
+  // Only the home page has a dark hero behind the navbar; every other page
+  // starts on a light background, so the bar must be solid there.
+  const solid = scrolled || mobileOpen || pathname !== "/";
+
+  const openAuth = (view: "login" | "signup") => {
+    setAuthView(view);
+    setShowAuthModal(true);
+    setMobileOpen(false);
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -32,10 +44,10 @@ export default function Navbar() {
     <motion.nav
       className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 sm:px-6 md:px-8 lg:px-16 transition-all duration-500"
       style={{
-        background: scrolled ? "rgba(10,10,10,0.92)" : "transparent",
-        backdropFilter: scrolled ? "blur(16px)" : "none",
-        WebkitBackdropFilter: scrolled ? "blur(16px)" : "none",
-        borderBottom: scrolled ? "1px solid rgba(255,255,255,0.06)" : "none",
+        background: solid ? "rgba(10,10,10,0.92)" : "transparent",
+        backdropFilter: solid ? "blur(16px)" : "none",
+        WebkitBackdropFilter: solid ? "blur(16px)" : "none",
+        borderBottom: solid ? "1px solid rgba(255,255,255,0.06)" : "none",
         paddingTop: scrolled ? "6px" : "8px",
         paddingBottom: scrolled ? "6px" : "8px",
       }}
@@ -44,7 +56,7 @@ export default function Navbar() {
       transition={{ duration: 0.6, ease: "easeOut" }}
     >
       {/* ── Logo — far left ── */}
-      <a href="/" className="shrink-0 relative z-10" style={{ width: "clamp(90px, 20vw, 140px)", height: "clamp(50px, 12vw, 72px)" }}>
+      <Link href="/" aria-label="Kuyash Place home" className="shrink-0 relative z-10" style={{ width: "clamp(90px, 20vw, 140px)", height: "clamp(50px, 12vw, 72px)" }}>
         <Image
           src={IMAGES.brand.logo}
           alt="Kuyash Place"
@@ -61,7 +73,7 @@ export default function Navbar() {
           }}
           priority
         />
-      </a>
+      </Link>
 
       {/* ── Nav links — true centre ── */}
       <NavLinks />
@@ -103,10 +115,7 @@ export default function Navbar() {
           )}
         </Link>
         <button
-          onClick={() => {
-            setAuthView("login");
-            setShowAuthModal(true);
-          }}
+          onClick={() => openAuth("login")}
           className="relative w-9 h-9 xl:w-10 xl:h-10 rounded-full flex items-center justify-center transition-all duration-200 hover:scale-105"
           style={{ border: "1.5px solid rgba(255,255,255,0.25)", color: "#fff" }}
           aria-label="Account"
@@ -114,10 +123,7 @@ export default function Navbar() {
           <User className="w-4 h-4 xl:w-5 xl:h-5" />
         </button>
         <button
-          onClick={() => {
-            setAuthView("signup");
-            setShowAuthModal(true);
-          }}
+          onClick={() => openAuth("signup")}
           className="px-4 xl:px-6 py-2 xl:py-2.5 rounded-full text-xs xl:text-sm font-bold text-white transition-all duration-200 hover:opacity-90 hover:scale-105 active:scale-95 whitespace-nowrap"
           style={{ background: "var(--red)" }}
         >
@@ -125,12 +131,32 @@ export default function Navbar() {
         </button>
       </div>
 
-      {/* ── Mobile hamburger ── */}
+      {/* ── Mobile actions: cart + hamburger ── */}
+      <div className="lg:hidden flex items-center gap-1 z-10">
+      <Link
+        href="/cart"
+        className="relative w-11 h-11 flex items-center justify-center"
+        style={{ color: "#fff" }}
+        aria-label={`Cart (${cartCount} items)`}
+      >
+        <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+        {cartCount > 0 && (
+          <span
+            className="absolute top-1 right-0.5 min-w-4.5 h-4.5 px-1 rounded-full flex items-center justify-center text-[10px] font-bold text-white"
+            style={{ background: "var(--red)" }}
+          >
+            {cartCount > 9 ? "9+" : cartCount}
+          </span>
+        )}
+      </Link>
       <button
-        className="lg:hidden p-2 z-10"
+        className="w-11 h-11 flex items-center justify-center"
         style={{ color: "#fff" }}
         onClick={() => setMobileOpen(!mobileOpen)}
         aria-label="Toggle menu"
+        aria-expanded={mobileOpen}
       >
         <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
           {mobileOpen
@@ -139,12 +165,20 @@ export default function Navbar() {
           }
         </svg>
       </button>
+      </div>
 
       {/* ── Mobile menu ── */}
-      <MobileMenu isOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
+      <MobileMenu
+        isOpen={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        onAuth={openAuth}
+        wishlistCount={wishlistCount}
+      />
 
       {/* Auth Modal */}
+      {/* key remounts the modal so it opens on the requested view (login vs signup) */}
       <AuthModal
+        key={authView}
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}
         defaultView={authView}

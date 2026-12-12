@@ -41,13 +41,13 @@ export default function CartSummaryCompact() {
   };
 
   return (
-    <div className="sticky top-24 space-y-4">
+    <div className="lg:sticky lg:top-28 space-y-4">
       {/* Quick Info Cards */}
       <div className="grid grid-cols-2 gap-3">
         <div className="bg-white rounded-lg border p-3 text-center" style={{ borderColor: "var(--gray-mid)" }}>
           <Truck className="w-5 h-5 mx-auto mb-1" style={{ color: "var(--red)" }} />
           <p className="text-xs font-bold" style={{ color: "var(--black)" }}>Free Delivery</p>
-          <p className="text-[10px]" style={{ color: "var(--text-muted)" }}>on orders $25+</p>
+          <p className="text-[10px]" style={{ color: "var(--text-muted)" }}>on orders ₦25+</p>
         </div>
         <div className="bg-white rounded-lg border p-3 text-center" style={{ borderColor: "var(--gray-mid)" }}>
           <Clock className="w-5 h-5 mx-auto mb-1" style={{ color: "var(--red)" }} />
@@ -57,7 +57,7 @@ export default function CartSummaryCompact() {
       </div>
 
       {/* Main Summary */}
-      <div className="bg-white rounded-xl border p-5" style={{ borderColor: "var(--gray-mid)" }}>
+      <div className="bg-white rounded-xl border p-4 sm:p-5" style={{ borderColor: "var(--gray-mid)" }}>
         <h2 className="font-black text-lg mb-4 flex items-center gap-2" style={{ fontFamily: "var(--font-playfair)", color: "var(--black)" }}>
           <ShoppingBag className="w-5 h-5" style={{ color: "var(--red)" }} />
           Order Summary

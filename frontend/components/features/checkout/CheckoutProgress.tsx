@@ -15,16 +15,16 @@ interface CheckoutProgressProps {
 export default function CheckoutProgress({ currentStep, steps }: CheckoutProgressProps) {
   return (
     <div className="mb-8 sm:mb-12">
-      <div className="flex items-center justify-between max-w-2xl mx-auto">
+      <div className="flex items-center justify-between max-w-2xl mx-auto px-1">
         {steps.map((step, index) => {
           const isCompleted = currentStep > step.number;
           const isCurrent = currentStep === step.number;
           const isUpcoming = currentStep < step.number;
 
           return (
-            <div key={step.number} className="flex items-center flex-1">
+            <div key={step.number} className={`flex items-center ${index < steps.length - 1 ? "flex-1" : ""}`}>
               {/* Step Circle */}
-              <div className="flex flex-col items-center">
+              <div className="flex flex-col items-center shrink-0 w-16 sm:w-20">
                 <div
                   className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center font-bold text-sm sm:text-base transition-all duration-300 ${
                     isCompleted ? "text-white" : isCurrent ? "text-white" : ""
@@ -48,7 +48,7 @@ export default function CheckoutProgress({ currentStep, steps }: CheckoutProgres
 
               {/* Connector Line */}
               {index < steps.length - 1 && (
-                <div className="flex-1 h-0.5 mx-2 sm:mx-4" style={{ background: isCompleted ? "var(--red)" : "var(--gray-mid)" }} />
+                <div className="flex-1 h-0.5 -mt-6 sm:-mt-7 mx-1 sm:mx-2" style={{ background: isCompleted ? "var(--red)" : "var(--gray-mid)" }} />
               )}
             </div>
           );

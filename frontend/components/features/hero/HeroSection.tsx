@@ -1,6 +1,5 @@
 "use client";
 
-import Navbar from "@/components/layouts/navbar";
 import HeroContent from "./HeroContent";
 import HeroStats from "./HeroStats";
 
@@ -8,7 +7,7 @@ export default function HeroSection() {
   return (
     <section
       className="relative overflow-hidden"
-      style={{ background: "#0d0d0d", height: "100vh" }}
+      style={{ background: "#0d0d0d", minHeight: "100svh" }}
     >
       {/* Decorative red circle rings */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -36,14 +35,11 @@ export default function HeroSection() {
         />
       </div>
 
-      {/* Navbar fixed at top */}
-      <Navbar />
+      {/* Content row — starts BELOW the site navbar (rendered in the root layout) */}
+      <div className="relative flex flex-row min-h-svh pt-20 sm:pt-24">
 
-      {/* Content row — starts BELOW navbar via pt-24 */}
-      <div className="flex flex-row h-full pt-24">
-
-        {/* Left panel */}
-        <div className="flex flex-col justify-between w-[52%] px-16 xl:px-20 pb-14">
+        {/* Left panel — full width on phones/tablets, left half on desktop */}
+        <div className="flex flex-col justify-start gap-10 lg:gap-0 lg:justify-between w-full lg:w-[52%] px-5 sm:px-10 lg:px-16 xl:px-20 pb-6 lg:pb-14">
           <HeroContent />
           <HeroStats />
         </div>

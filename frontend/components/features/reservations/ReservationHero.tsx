@@ -27,13 +27,13 @@ export default function ReservationHero() {
             </p>
           </div>
 
-          <div className="flex gap-3 sm:gap-4 lg:gap-6 overflow-x-auto pb-2 lg:pb-0">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-4 lg:gap-6">
             {features.map((feature, idx) => {
               const Icon = feature.icon;
               return (
                 <div
                   key={idx}
-                  className="bg-white rounded-lg px-3 py-2 sm:px-4 sm:py-3 flex items-center gap-2 sm:gap-3 min-w-fit transition-all hover:shadow-md"
+                  className="bg-white rounded-lg px-3 py-2 sm:px-4 sm:py-3 flex items-center gap-2 sm:gap-3 min-w-0 sm:min-w-fit transition-all hover:shadow-md"
                   style={{ border: "1px solid var(--gray-mid)" }}
                 >
                   <div

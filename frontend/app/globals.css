@@ -14,6 +14,7 @@
   --black-mid:   #1A1A1A;
   --gray:        #F8F8F8;
   --gray-mid:    #E5E5E5;
+  --gray-light:  #F2F2F2; /* referenced by several components but was never defined */
   --text-muted:  #6B6B6B;
 
   /* keep orange as alias so no existing var(--orange) references break */
