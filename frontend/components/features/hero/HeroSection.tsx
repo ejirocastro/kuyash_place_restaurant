@@ -12,7 +12,7 @@ const fadeUp = (delay = 0) => ({
 
 export default function HeroSection() {
   return (
-    <section className="relative overflow-hidden" style={{ minHeight: "100vh" }}>
+    <section className="relative overflow-hidden" style={{ minHeight: "100svh" }}>
 
       {/* ── Full-bleed background image ── */}
       {/* Likely LCP element on desktop: load it first and right-sized */}
@@ -44,7 +44,7 @@ export default function HeroSection() {
       {/* ── Text content — aligned with rest of page ── */}
       {/* Top-aligned rather than vertically centred: content that streams in late grows
           downward instead of pushing already-painted text up (avoids layout shift) */}
-      <div className="relative z-10 w-full min-h-screen flex items-start">
+      <div className="relative z-10 w-full min-h-svh flex items-start">
         <div className="w-full max-w-7xl mx-auto px-6 md:px-14 lg:px-16 pt-[max(9rem,20vh)] pb-12 md:pb-16">
           <div className="flex flex-col w-full lg:w-[52%]">
 

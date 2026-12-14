@@ -46,16 +46,20 @@ export default function MenuItemDetailModal({ item, isOpen, onClose }: MenuItemD
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4"
       style={{ background: "rgba(0,0,0,0.7)" }}
       onClick={onClose}
     >
+      {/* Bottom sheet on phones, centred dialog from sm up */}
       <div
-        className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+        role="dialog"
+        aria-modal="true"
+        aria-label={item.name}
+        className="bg-white rounded-t-2xl sm:rounded-xl max-w-2xl w-full max-h-[92svh] sm:max-h-[90vh] overflow-y-auto overscroll-contain"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Image */}
-        <div className="relative h-64 sm:h-80" style={{ background: "var(--gray-light)" }}>
+        <div className="relative h-44 sm:h-80" style={{ background: "var(--off-white)" }}>
           <div className="w-full h-full flex items-center justify-center">
             <ShoppingCart className="w-24 h-24" style={{ color: "var(--text-muted)" }} />
           </div>
@@ -63,6 +67,7 @@ export default function MenuItemDetailModal({ item, isOpen, onClose }: MenuItemD
           {/* Close Button */}
           <button
             onClick={onClose}
+            aria-label="Close"
             className="absolute top-4 right-4 w-10 h-10 rounded-full flex items-center justify-center transition-all hover:scale-110"
             style={{ background: "rgba(255,255,255,0.9)" }}
           >
@@ -92,7 +97,7 @@ export default function MenuItemDetailModal({ item, isOpen, onClose }: MenuItemD
         </div>
 
         {/* Content */}
-        <div className="p-6 sm:p-8">
+        <div className="px-5 pt-5 sm:p-8">
           {/* Title & Description */}
           <div className="mb-6">
             <h2 className="font-black text-2xl sm:text-3xl mb-2" style={{ fontFamily: "var(--font-playfair)", color: "var(--black)" }}>
@@ -160,12 +165,13 @@ export default function MenuItemDetailModal({ item, isOpen, onClose }: MenuItemD
             />
           </div>
 
-          {/* Quantity & Add to Cart */}
-          <div className="flex items-center gap-4">
+          {/* Quantity & Add to Cart — pinned to the bottom of the sheet on phones */}
+          <div className="sticky bottom-0 -mx-5 px-5 py-3 sm:static sm:mx-0 sm:px-0 sm:py-0 bg-white border-t sm:border-0 flex items-center gap-3 sm:gap-4" style={{ borderColor: "var(--gray-mid)", paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
             {/* Quantity */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
               <button
                 onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                aria-label="Decrease quantity"
                 className="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:opacity-80"
                 style={{ background: "var(--gray-light)", color: "var(--black)" }}
               >
@@ -176,6 +182,7 @@ export default function MenuItemDetailModal({ item, isOpen, onClose }: MenuItemD
               </span>
               <button
                 onClick={() => setQuantity(quantity + 1)}
+                aria-label="Increase quantity"
                 className="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:opacity-80"
                 style={{ background: "var(--red)", color: "white" }}
               >
@@ -186,11 +193,11 @@ export default function MenuItemDetailModal({ item, isOpen, onClose }: MenuItemD
             {/* Add to Cart */}
             <button
               onClick={handleAddToCart}
-              className="flex-1 px-6 py-3 rounded-lg font-bold flex items-center justify-center gap-2 transition-all hover:opacity-90 disabled:opacity-40"
+              className="flex-1 min-w-0 px-4 sm:px-6 py-3 rounded-lg font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-all hover:opacity-90 disabled:opacity-40"
               style={{ background: "var(--red)", color: "white" }}
             >
-              <ShoppingCart className="w-5 h-5" />
-              Add to Cart • {formatNaira(totalPrice)}
+              <ShoppingCart className="w-5 h-5 shrink-0" />
+              <span className="truncate"><span className="sm:hidden">Add</span><span className="hidden sm:inline">Add to Cart</span> • {formatNaira(totalPrice)}</span>
             </button>
           </div>
         </div>

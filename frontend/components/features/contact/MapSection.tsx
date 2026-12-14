@@ -4,8 +4,8 @@ import { MapPin, Navigation, ExternalLink } from "lucide-react";
 
 export default function MapSection() {
   return (
-    <div className="bg-white rounded-xl border p-6 sm:p-8 mb-8" style={{ borderColor: "var(--gray-mid)" }}>
-      <div className="flex items-center justify-between mb-4">
+    <div className="bg-white rounded-xl border p-4 sm:p-8 mb-8" style={{ borderColor: "var(--gray-mid)" }}>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h3 className="font-black text-xl sm:text-2xl" style={{ fontFamily: "var(--font-playfair)", color: "var(--black)" }}>
           Find Us
         </h3>
@@ -21,10 +21,10 @@ export default function MapSection() {
         </a>
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* Map Placeholder */}
-        <div className="lg:col-span-2 h-64 sm:h-auto sm:aspect-video lg:aspect-auto lg:min-h-75 rounded-xl overflow-hidden" style={{ background: "var(--gray-light)" }}>
-          <div className="w-full h-full flex flex-col items-center justify-center gap-3">
+        <div className="lg:col-span-2 min-w-0 h-64 sm:h-auto sm:aspect-video lg:aspect-auto lg:min-h-75 rounded-xl overflow-hidden" style={{ background: "var(--gray-light)" }}>
+          <div className="w-full h-full flex flex-col items-center justify-center gap-3 px-4 text-center">
             <MapPin className="w-16 h-16" style={{ color: "var(--red)" }} />
             <p className="font-bold text-lg" style={{ color: "var(--black)" }}>
               Interactive Map
@@ -37,7 +37,7 @@ export default function MapSection() {
 
         {/* Directions Info */}
         <div className="space-y-4">
-          <div className="p-4 rounded-xl" style={{ background: "var(--gray-light)" }}>
+          <div className="p-4 rounded-xl" style={{ background: "var(--off-white)" }}>
             <h4 className="font-black text-sm mb-2" style={{ color: "var(--black)" }}>
               By Car
             </h4>
@@ -46,7 +46,7 @@ export default function MapSection() {
             </p>
           </div>
 
-          <div className="p-4 rounded-xl" style={{ background: "var(--gray-light)" }}>
+          <div className="p-4 rounded-xl" style={{ background: "var(--off-white)" }}>
             <h4 className="font-black text-sm mb-2" style={{ color: "var(--black)" }}>
               By Public Transport
             </h4>
@@ -55,7 +55,7 @@ export default function MapSection() {
             </p>
           </div>
 
-          <div className="p-4 rounded-xl" style={{ background: "var(--gray-light)" }}>
+          <div className="p-4 rounded-xl" style={{ background: "var(--off-white)" }}>
             <h4 className="font-black text-sm mb-2" style={{ color: "var(--black)" }}>
               Landmarks
             </h4>

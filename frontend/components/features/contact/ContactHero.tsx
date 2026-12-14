@@ -28,7 +28,7 @@ export default function ContactHero() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:gap-4 lg:flex-nowrap lg:gap-6">
+          <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:gap-4 lg:gap-6">
             {quickInfo.map((info, idx) => {
               const Icon = info.icon;
               return (

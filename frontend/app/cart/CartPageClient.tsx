@@ -25,29 +25,27 @@ export default function CartPage() {
               </div>
             </div>
 
-            {/* 2-Column Layout */}
-            <div className="grid lg:grid-cols-3 gap-6">
-              {/* Left: Cart Items (2/3) */}
-              <div className="lg:col-span-2 space-y-4">
-                {/* Cart Items */}
-                <div className="bg-white rounded-xl border p-4 sm:p-6" style={{ borderColor: "var(--gray-mid)" }}>
-                  <div className="space-y-3">
-                    {items.map((item) => (
-                      <CartItemCompact key={item.id} item={item} />
-                    ))}
-                  </div>
+            {/* 2-Column Layout on desktop. On phones the summary (with the checkout
+                button) comes straight after the items, before the extras. */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 items-start">
+              {/* Cart Items */}
+              <div className="lg:col-span-2 min-w-0 bg-white rounded-xl border p-3 sm:p-6" style={{ borderColor: "var(--gray-mid)" }}>
+                <div className="space-y-3">
+                  {items.map((item) => (
+                    <CartItemCompact key={item.id} item={item} />
+                  ))}
                 </div>
-
-                {/* Saved for Later */}
-                <SavedForLater />
-
-                {/* Recommended Items */}
-                <RecommendedItems />
               </div>
 
-              {/* Right: Summary (1/3) */}
-              <div className="lg:col-span-1">
+              {/* Summary (right column on desktop) */}
+              <div className="lg:col-start-3 lg:row-start-1 lg:row-span-2 min-w-0 lg:self-stretch">
                 <CartSummaryCompact />
+              </div>
+
+              {/* Extras */}
+              <div className="lg:col-span-2 min-w-0 space-y-4">
+                <SavedForLater />
+                <RecommendedItems />
               </div>
             </div>
           </div>
