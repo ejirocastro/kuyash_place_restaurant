@@ -4,11 +4,11 @@ import { Sparkles } from "lucide-react";
 
 export default function StorySection() {
   return (
-    <div className="grid lg:grid-cols-2 gap-6 lg:gap-8">
+    <div className="grid md:grid-cols-2 gap-6 lg:gap-8">
       {/* Story Content */}
       <div className="bg-white rounded-xl border p-6 sm:p-8" style={{ borderColor: "var(--gray-mid)" }}>
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ background: "var(--red)15" }}>
+          <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ background: "rgba(217,4,41,0.1)" }}>
             <Sparkles className="w-6 h-6" style={{ color: "var(--red)" }} />
           </div>
           <h2 className="font-black text-2xl sm:text-3xl" style={{ fontFamily: "var(--font-playfair)", color: "var(--black)" }}>

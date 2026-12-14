@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown, HelpCircle } from "lucide-react";
+import { BUSINESS } from "@/lib/data/business";
 
 export default function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
@@ -44,7 +45,7 @@ export default function FAQSection() {
   return (
     <div className="bg-white rounded-xl border p-6 sm:p-8" style={{ borderColor: "var(--gray-mid)" }}>
       <div className="flex items-center gap-3 mb-6">
-        <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ background: "var(--red)15" }}>
+        <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ background: "rgba(217,4,41,0.1)" }}>
           <HelpCircle className="w-6 h-6" style={{ color: "var(--red)" }} />
         </div>
         <div>
@@ -64,7 +65,7 @@ export default function FAQSection() {
             <div
               key={idx}
               className="rounded-xl border transition-all"
-              style={{ borderColor: isOpen ? "var(--red)" : "var(--gray-mid)", background: isOpen ? "var(--red)05" : "white" }}
+              style={{ borderColor: isOpen ? "var(--red)" : "var(--gray-mid)", background: isOpen ? "rgba(217,4,41,0.03)" : "white" }}
             >
               <button
                 onClick={() => setOpenIndex(isOpen ? null : idx)}
@@ -97,7 +98,7 @@ export default function FAQSection() {
         <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>
           Feel free to reach out via the contact form above or call us directly at{" "}
           <span className="font-bold" style={{ color: "var(--red)" }}>
-            +234 123 456 7890
+            {BUSINESS.phones[0].display}
           </span>
         </p>
       </div>

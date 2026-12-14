@@ -1,7 +1,7 @@
 "use client";
 
 import { X, ChevronLeft, ChevronRight, Heart, Share2, Download, ZoomIn, ZoomOut } from "lucide-react";
-import type { GalleryImage } from "@/app/gallery/page";
+import type { GalleryImage } from "@/app/gallery/GalleryPageClient";
 import { useEffect, useState } from "react";
 
 interface ImageLightboxProps {

@@ -28,7 +28,7 @@ export default function PreferencesSection() {
         {/* Notifications */}
         <div className="bg-white rounded-xl border p-6" style={{ borderColor: "var(--gray-mid)" }}>
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: "var(--red)15" }}>
+            <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: "rgba(217,4,41,0.1)" }}>
               <Bell className="w-5 h-5" style={{ color: "var(--red)" }} />
             </div>
             <h3 className="font-black text-xl" style={{ fontFamily: "var(--font-playfair)", color: "var(--black)" }}>

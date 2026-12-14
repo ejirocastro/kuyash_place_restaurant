@@ -1,9 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useCartStore } from "@/lib/store/cartStore";
-import { useOrderHistoryStore } from "@/lib/store/orderHistoryStore";
+import type { HistoricalOrder } from "@/lib/store/orderHistoryStore";
 import { usePromoStore } from "@/lib/store/promoStore";
 import { IMAGES, type ImageKey } from "@/lib/assets/images";
 import type { DeliveryData } from "./DeliveryStep";
@@ -13,14 +12,13 @@ interface ReviewStepProps {
   deliveryData: DeliveryData;
   paymentData: PaymentData;
   onBack: () => void;
-  onConfirm: () => void;
+  /** Receives the finished order; the checkout page saves it, clears the cart and navigates */
+  onConfirm: (order: HistoricalOrder) => void;
 }
 
 export default function ReviewStep({ deliveryData, paymentData, onBack, onConfirm }: ReviewStepProps) {
-  const router = useRouter();
-  const { items, getTotalPrice, clearCart } = useCartStore();
-  const { addOrder } = useOrderHistoryStore();
-  const { calculateDiscount, appliedPromo, removePromo } = usePromoStore();
+  const { items, getTotalPrice } = useCartStore();
+  const { calculateDiscount, appliedPromo } = usePromoStore();
 
   const subtotal = getTotalPrice();
   const discount = calculateDiscount(subtotal);
@@ -192,10 +190,8 @@ export default function ReviewStep({ deliveryData, paymentData, onBack, onConfir
           <button
             type="button"
             onClick={() => {
-              const orderId = `KYS-${Date.now().toString(36).toUpperCase()}`;
-
-              addOrder({
-                orderId,
+              onConfirm({
+                orderId: `KYS-${Date.now().toString(36).toUpperCase()}`,
                 status: "confirmed",
                 orderDate: new Date().toISOString(),
                 items: items.map(item => ({
@@ -219,10 +215,6 @@ export default function ReviewStep({ deliveryData, paymentData, onBack, onConfir
                 promoCode: appliedPromo?.code,
                 deliveryOption: "standard",
               });
-
-              clearCart();
-              removePromo();
-              router.push(`/orders/${orderId}`);
             }}
             className="flex-1 px-6 py-3.5 rounded-full text-sm font-bold text-white transition-all duration-200 hover:opacity-90 hover:scale-[1.02] active:scale-95"
             style={{ background: "var(--red)", boxShadow: "0 8px 28px rgba(217,4,41,0.35)" }}

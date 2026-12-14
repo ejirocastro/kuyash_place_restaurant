@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display, Geist } from "next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { SITE_NAME, SITE_URL } from "@/lib/seo";
 import Navbar from "@/components/layouts/navbar/Navbar";
 import Footer from "@/components/layouts/footer";
-import ChatButton from "@/components/features/chat";
+import ChatButton from "@/components/features/chat/ChatButton";
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
-
+// Two families only: Inter for text, Playfair Display for headings. Both preload,
+// since body copy and the hero headline render in them on first paint.
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
   display: "swap",
-  preload: false,
 });
 
 const playfair = Playfair_Display({
@@ -20,12 +20,24 @@ const playfair = Playfair_Display({
   variable: "--font-playfair",
   style: ["normal", "italic"],
   display: "swap",
-  preload: false,
 });
 
+// Defaults for every route. Pages set their own title, description and canonical via pageMetadata()
+// (lib/seo.ts); no canonical here, or every page without one would point at the homepage.
 export const metadata: Metadata = {
-  title: "Kuyash Place Restaurant",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    template: `%s | ${SITE_NAME}`,
+    default: "Kuyash Place Restaurant",
+  },
   description: "Feel confident in every bite — crafted meals you can trust. Delicious comfort for daily living.",
+  applicationName: SITE_NAME,
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_NG",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
@@ -34,8 +46,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={cn("h-full", "antialiased", inter.variable, playfair.variable, "font-sans", geist.variable)}>
-      <body className="min-h-full flex flex-col font-[var(--font-inter)]">
+    <html lang="en" className={cn("h-full", "antialiased", inter.variable, playfair.variable, "font-sans")}>
+      <body className="min-h-full flex flex-col font-sans">
         <Navbar />
         {children}
         <Footer />

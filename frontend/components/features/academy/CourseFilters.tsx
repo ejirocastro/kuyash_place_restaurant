@@ -1,7 +1,7 @@
 "use client";
 
 import { GraduationCap, ChefHat, Cake, Image, Briefcase, Apple } from "lucide-react";
-import type { CourseCategory, CourseType } from "@/app/academy/page";
+import type { CourseCategory, CourseType } from "@/app/academy/AcademyPageClient";
 
 interface CourseFiltersProps {
   selectedCategory: CourseCategory;

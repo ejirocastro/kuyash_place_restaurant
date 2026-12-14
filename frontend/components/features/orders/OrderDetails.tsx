@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import DishImage from "@/components/ui/DishImage";
 
 interface OrderItem {
   id: string;
@@ -50,16 +51,7 @@ export default function OrderDetails({ orderId, items, orderDate }: OrderDetails
           <div key={item.id} className="flex gap-4 pb-4 border-b last:border-b-0" style={{ borderColor: "var(--gray-mid)" }}>
             {/* Image */}
             <div className="shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden relative" style={{ background: "var(--off-white)" }}>
-              {item.imageKey ? (
-                <Image
-                  src={`/assets/menu/${item.imageKey}.png`}
-                  alt={item.name}
-                  fill
-                  className="object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-2xl">🍽️</div>
-              )}
+              <DishImage imageKey={item.imageKey} alt={item.name} sizes="80px" placeholderClassName="text-2xl" />
             </div>
 
             {/* Details */}

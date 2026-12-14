@@ -1,7 +1,7 @@
 "use client";
 
 import { Home, TreePine, Lock, Check } from "lucide-react";
-import type { ReservationData } from "@/app/reservations/page";
+import type { ReservationData } from "@/app/reservations/ReservationsPageClient";
 
 interface TableSelectionProps {
   reservation: ReservationData;

@@ -14,31 +14,31 @@ export default function ValuesSection() {
       icon: Award,
       title: "Quality",
       description: "We source only the finest ingredients and maintain the highest standards",
-      color: "#f59e0b",
+      color: "var(--red)",
     },
     {
       icon: Leaf,
       title: "Sustainability",
       description: "Committed to eco-friendly practices and supporting local farmers",
-      color: "#10b981",
+      color: "var(--red)",
     },
     {
       icon: Users,
       title: "Community",
       description: "Building connections through food and creating memorable experiences",
-      color: "#3b82f6",
+      color: "var(--red)",
     },
     {
       icon: Clock,
       title: "Tradition",
       description: "Honoring time-tested recipes while embracing innovation",
-      color: "#8b5cf6",
+      color: "var(--red)",
     },
     {
       icon: Shield,
       title: "Integrity",
       description: "Transparent operations and authentic relationships with our guests",
-      color: "#ec4899",
+      color: "var(--red)",
     },
   ];
 
@@ -64,7 +64,7 @@ export default function ValuesSection() {
             >
               <div
                 className="w-12 h-12 rounded-full flex items-center justify-center mb-3"
-                style={{ background: `${value.color}15` }}
+                style={{ background: "rgba(217,4,41,0.1)" }}
               >
                 <Icon className="w-6 h-6" style={{ color: value.color }} />
               </div>

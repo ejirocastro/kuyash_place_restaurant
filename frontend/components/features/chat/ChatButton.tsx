@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import ChatPanel from "./ChatPanel";
+import dynamic from "next/dynamic";
+import { BUSINESS } from "@/lib/data/business";
+
+// The panel (and framer-motion with it) only loads the first time someone opens the chat
+const ChatPanel = dynamic(() => import("./ChatPanel"), { ssr: false });
 
 interface Message {
   from: "user" | "bot";
@@ -11,14 +14,14 @@ interface Message {
 
 const BOT_REPLIES: Record<string, string> = {
   default:      "Hi there! 👋 How can I help you today?",
-  menu:         "Our menu has burgers, grills, salads, tacos, breakfast and desserts. Type 'order' to get started!",
-  order:        "You can place an order by clicking the **Order Now** button at the top of the page, or call us on +1 555 96 36 36.",
+  menu:         "Our menu has rice dishes, noodles and pasta, soups with swallow, sauces and stews, chips and fresh juices. Type 'order' to get started!",
+  order:        `You can place an order by clicking the **Order Now** button at the top of the page, or call us on ${BUSINESS.phones[0].display}.`,
   hours:        "We're open Mon–Sat 09:00am–10:00pm and Sunday 09:00am–08:00pm.",
   delivery:     "We deliver in an average of 30 minutes! 🚀 Fresh and hot to your door.",
-  reservation:  "To make a reservation please scroll to the Reservations section or call +1 555 96 36 36.",
+  reservation:  `To make a reservation please scroll to the Reservations section or call ${BUSINESS.phones[0].display}.`,
   hello:        "Hello! Welcome to Kuyash Place 👑 Tastefully Classy. How can I assist you?",
   hi:           "Hello! Welcome to Kuyash Place 👑 Tastefully Classy. How can I assist you?",
-  price:        "Our dishes start from ₦6.90. Check out the full menu on this page for all prices.",
+  price:        "Our dishes start from ₦1,000. See the full menu for all prices.",
 };
 
 function getBotReply(input: string): string {
@@ -50,30 +53,22 @@ export default function ChatButton() {
   return (
     <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
       {/* ── Chat panel ── */}
-      <AnimatePresence>
-        {open && (
-          <ChatPanel
-            messages={messages}
-            input={input}
-            onInputChange={setInput}
-            onSend={send}
-            onClose={() => setOpen(false)}
-          />
-        )}
-      </AnimatePresence>
+      {open && (
+        <ChatPanel
+          messages={messages}
+          input={input}
+          onInputChange={setInput}
+          onSend={send}
+          onClose={() => setOpen(false)}
+        />
+      )}
 
       {/* ── Trigger button ── */}
       <div className="flex items-center gap-3">
         {/* Tooltip — only show when closed and hovered */}
-        <AnimatePresence>
-          {hovered && !open && (
-            <motion.div
-              initial={{ opacity: 0, x: 8 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 8 }}
-              transition={{ duration: 0.15 }}
-              className="relative px-4 py-2 rounded-xl text-sm font-semibold text-white whitespace-nowrap pointer-events-none"
-              style={{ background: "var(--black)", boxShadow: "0 4px 16px rgba(0,0,0,0.18)" }}
+        {hovered && !open && (
+            <div
+              className="relative px-4 py-2 rounded-xl text-sm font-semibold text-white whitespace-nowrap pointer-events-none bg-black shadow-[0_4px_16px_rgba(0,0,0,0.18)] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-2 duration-150"
             >
               Chat with us
               <span
@@ -84,60 +79,42 @@ export default function ChatButton() {
                   borderLeft: "6px solid var(--black)",
                 }}
               />
-            </motion.div>
-          )}
-        </AnimatePresence>
+            </div>
+        )}
 
-        <motion.button
+        <button
+          type="button"
           aria-label={open ? "Close chat" : "Open chat"}
+          aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          onHoverStart={() => setHovered(true)}
-          onHoverEnd={() => setHovered(false)}
-          whileHover={{ scale: 1.08 }}
-          whileTap={{ scale: 0.93 }}
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 1.2, ease: [0.25, 0.1, 0.25, 1] }}
-          className="relative w-14 h-14 rounded-full flex items-center justify-center text-white"
-          style={{
-            background: "var(--red)",
-            boxShadow: "0 8px 28px rgba(217,4,41,0.40), 0 2px 8px rgba(0,0,0,0.12)",
-          }}
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          className="relative w-14 h-14 rounded-full flex items-center justify-center text-white bg-red shadow-[0_8px_28px_rgba(217,4,41,0.40),0_2px_8px_rgba(0,0,0,0.12)] transition-transform duration-200 hover:scale-[1.08] active:scale-[0.93] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-6 motion-safe:fill-mode-backwards [--tw-animation-duration:500ms] [--tw-animation-delay:1200ms]"
         >
           {/* Ping — only when closed */}
           {!open && (
-            <span className="absolute inset-0 rounded-full animate-ping opacity-20" style={{ background: "var(--red)" }} />
+            <span className="absolute inset-0 rounded-full motion-safe:animate-ping opacity-20 bg-red" />
           )}
 
           {/* Toggle icon */}
-          <AnimatePresence mode="wait">
-            {open ? (
-              <motion.svg
+          {open ? (
+              <svg
                 key="close"
-                initial={{ rotate: -90, opacity: 0 }}
-                animate={{ rotate: 0, opacity: 1 }}
-                exit={{ rotate: 90, opacity: 0 }}
-                transition={{ duration: 0.18 }}
-                className="w-5 h-5 relative z-10"
+                className="w-5 h-5 relative z-10 motion-safe:animate-in motion-safe:fade-in motion-safe:spin-in-90 duration-200"
                 fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"
               >
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </motion.svg>
+              </svg>
             ) : (
-              <motion.svg
+              <svg
                 key="chat"
-                initial={{ rotate: 90, opacity: 0 }}
-                animate={{ rotate: 0, opacity: 1 }}
-                exit={{ rotate: -90, opacity: 0 }}
-                transition={{ duration: 0.18 }}
-                className="w-6 h-6 relative z-10"
+                className="w-6 h-6 relative z-10 motion-safe:animate-in motion-safe:fade-in motion-safe:spin-in-90 duration-200"
                 fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24"
               >
                 <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-              </motion.svg>
+              </svg>
             )}
-          </AnimatePresence>
-        </motion.button>
+        </button>
       </div>
     </div>
   );

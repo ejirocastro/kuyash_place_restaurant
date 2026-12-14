@@ -5,9 +5,9 @@ import { Heart, Award, Users, TrendingUp } from "lucide-react";
 export default function AboutHero() {
   const stats = [
     { icon: Heart, label: "Est. Since", value: "2015", color: "var(--red)" },
-    { icon: Award, label: "Awards", value: "25+", color: "#f59e0b" },
-    { icon: Users, label: "Team Members", value: "50+", color: "#10b981" },
-    { icon: TrendingUp, label: "Happy Customers", value: "100k+", color: "#3b82f6" },
+    { icon: Award, label: "Awards", value: "25+", color: "var(--red)" },
+    { icon: Users, label: "Team Members", value: "50+", color: "var(--red)" },
+    { icon: TrendingUp, label: "Happy Customers", value: "100k+", color: "var(--red)" },
   ];
 
   return (
@@ -27,26 +27,26 @@ export default function AboutHero() {
             </p>
           </div>
 
-          <div className="flex gap-3 sm:gap-4 lg:gap-6 overflow-x-auto pb-2 lg:pb-0">
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:gap-4 lg:flex-nowrap lg:gap-6">
             {stats.map((stat, idx) => {
               const Icon = stat.icon;
               return (
                 <div
                   key={idx}
-                  className="bg-white rounded-lg px-3 py-2 sm:px-4 sm:py-3 flex items-center gap-2 sm:gap-3 min-w-fit transition-all hover:shadow-md"
+                  className="bg-white rounded-lg px-3 py-2 sm:px-4 sm:py-3 flex items-center gap-2 sm:gap-3 min-w-0 transition-all hover:shadow-md"
                   style={{ border: "1px solid var(--gray-mid)" }}
                 >
                   <div
                     className="w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center flex-shrink-0"
-                    style={{ background: `${stat.color}15` }}
+                    style={{ background: "rgba(217,4,41,0.1)" }}
                   >
                     <Icon className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: stat.color }} />
                   </div>
-                  <div className="text-left">
+                  <div className="text-left min-w-0">
                     <p className="font-black text-lg sm:text-xl leading-none mb-0.5" style={{ fontFamily: "var(--font-playfair)", color: "var(--black)" }}>
                       {stat.value}
                     </p>
-                    <p className="text-[10px] sm:text-xs font-semibold whitespace-nowrap" style={{ color: "var(--text-muted)" }}>
+                    <p className="text-[10px] sm:text-xs font-semibold truncate" style={{ color: "var(--text-muted)" }}>
                       {stat.label}
                     </p>
                   </div>

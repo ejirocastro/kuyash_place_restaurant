@@ -4,6 +4,7 @@ import { ShoppingCart, X, Check } from "lucide-react";
 import { useState } from "react";
 import { useCartStore } from "@/lib/store/cartStore";
 import type { MenuItem } from "@/lib/types";
+import { cartLineFor, menuItemPrice } from "@/lib/data/menu";
 
 interface QuickAddBarProps {
   selectedCount: number;
@@ -18,18 +19,7 @@ export default function QuickAddBar({ selectedCount, selectedItems, onClear }: Q
   const handleAddAllToCart = () => {
     setIsAdding(true);
 
-    selectedItems.forEach((item) => {
-      const itemId = item.imageKey || item.name.toLowerCase().replace(/\s+/g, "-");
-      const price = parseFloat(item.price.replace(/[^\d.]/g, ""));
-
-      addItem({
-        id: itemId,
-        name: item.name,
-        description: item.description,
-        price,
-        imageKey: item.imageKey,
-      });
-    });
+    selectedItems.forEach((item) => addItem(cartLineFor(item)));
 
     setTimeout(() => {
       setIsAdding(false);
@@ -38,7 +28,7 @@ export default function QuickAddBar({ selectedCount, selectedItems, onClear }: Q
   };
 
   const totalPrice = selectedItems.reduce((sum, item) => {
-    return sum + parseFloat(item.price.replace(/[^\d.]/g, ""));
+    return sum + menuItemPrice(item);
   }, 0);
 
   return (

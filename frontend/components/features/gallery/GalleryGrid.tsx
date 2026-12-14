@@ -1,7 +1,7 @@
 "use client";
 
 import { Eye, Heart, Share2 } from "lucide-react";
-import type { GalleryImage } from "@/app/gallery/page";
+import type { GalleryImage } from "@/app/gallery/GalleryPageClient";
 import { useState } from "react";
 
 interface GalleryGridProps {

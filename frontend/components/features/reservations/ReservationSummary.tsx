@@ -1,7 +1,8 @@
 "use client";
 
 import { Calendar, Clock, Users, MapPin, Home, TreePine, Lock, Shield, Award } from "lucide-react";
-import type { ReservationData } from "@/app/reservations/page";
+import type { ReservationData } from "@/app/reservations/ReservationsPageClient";
+import { BUSINESS } from "@/lib/data/business";
 
 interface ReservationSummaryProps {
   reservation: ReservationData;
@@ -118,7 +119,7 @@ export default function ReservationSummary({ reservation }: ReservationSummaryPr
             <p className="text-xs" style={{ color: "var(--text-muted)" }}>
               123 Gourmet Street, Lagos, Nigeria
             </p>
-            <p className="text-xs" style={{ color: "var(--text-muted)" }}>+234 123 456 7890</p>
+            <p className="text-xs" style={{ color: "var(--text-muted)" }}>{BUSINESS.phones[0].display}</p>
           </div>
         </div>
 

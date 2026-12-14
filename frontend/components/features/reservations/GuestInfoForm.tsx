@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReservationData } from "@/app/reservations/page";
+import type { ReservationData } from "@/app/reservations/ReservationsPageClient";
 
 interface GuestInfoFormProps {
   reservation: ReservationData;

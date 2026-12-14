@@ -1,7 +1,7 @@
 "use client";
 
 import { Star, Clock, Users, CheckCircle, BookOpen } from "lucide-react";
-import type { Course } from "@/app/academy/page";
+import type { Course } from "@/app/academy/AcademyPageClient";
 
 interface CourseGridProps {
   courses: Course[];

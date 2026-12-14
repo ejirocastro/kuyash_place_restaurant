@@ -4,6 +4,7 @@ import { useWishlistStore } from "@/lib/store/wishlistStore";
 import { useCartStore } from "@/lib/store/cartStore";
 import Image from "next/image";
 import { ShoppingCart, X } from "lucide-react";
+import DishImage from "@/components/ui/DishImage";
 
 export default function SavedForLater() {
   const { items, removeItem } = useWishlistStore();
@@ -40,16 +41,7 @@ export default function SavedForLater() {
             style={{ borderColor: "var(--gray-mid)" }}
           >
             <div className="relative w-full h-24 sm:h-28" style={{ background: "var(--cream)" }}>
-              {item.imageKey ? (
-                <Image
-                  src={`/assets/menu/${item.imageKey}.png`}
-                  alt={item.name}
-                  fill
-                  className="object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-2xl">🍽️</div>
-              )}
+              <DishImage imageKey={item.imageKey} alt={item.name} sizes="(max-width: 640px) 50vw, 25vw" placeholderClassName="text-2xl" />
 
               {/* Remove button */}
               <button

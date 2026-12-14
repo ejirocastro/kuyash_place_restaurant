@@ -1,11 +1,12 @@
 "use client";
 
 import { Phone, Mail, MapPin, Clock } from "lucide-react";
+import { BUSINESS } from "@/lib/data/business";
 
 export default function ContactHero() {
   const quickInfo = [
-    { icon: Phone, label: "Call Us", value: "+234 123 456 7890", color: "var(--red)" },
-    { icon: Mail, label: "Email Us", value: "hello@kuyashplace.com", color: "#10b981" },
+    { icon: Phone, label: "Call Us", value: BUSINESS.phones[0].display, color: "var(--red)" },
+    { icon: Mail, label: "Email Us", value: BUSINESS.email, color: "#10b981" },
     { icon: MapPin, label: "Visit Us", value: "Lagos, Nigeria", color: "#3b82f6" },
     { icon: Clock, label: "Open Daily", value: "11AM - 10PM", color: "#f59e0b" },
   ];
@@ -27,13 +28,13 @@ export default function ContactHero() {
             </p>
           </div>
 
-          <div className="flex gap-3 sm:gap-4 lg:gap-6 overflow-x-auto pb-2 lg:pb-0">
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:gap-4 lg:flex-nowrap lg:gap-6">
             {quickInfo.map((info, idx) => {
               const Icon = info.icon;
               return (
                 <div
                   key={idx}
-                  className="bg-white rounded-lg px-3 py-2 sm:px-4 sm:py-3 flex items-center gap-2 sm:gap-3 min-w-fit transition-all hover:shadow-md"
+                  className="bg-white rounded-lg px-3 py-2 sm:px-4 sm:py-3 flex items-center gap-2 sm:gap-3 min-w-0 transition-all hover:shadow-md"
                   style={{ border: "1px solid var(--gray-mid)" }}
                 >
                   <div
@@ -42,11 +43,11 @@ export default function ContactHero() {
                   >
                     <Icon className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: info.color }} />
                   </div>
-                  <div className="text-left">
+                  <div className="text-left min-w-0">
                     <p className="text-[10px] sm:text-xs font-bold mb-0.5" style={{ color: "var(--text-muted)" }}>
                       {info.label}
                     </p>
-                    <p className="font-black text-xs sm:text-sm leading-none whitespace-nowrap" style={{ color: "var(--black)" }}>
+                    <p className="font-black text-xs sm:text-sm leading-none truncate" style={{ color: "var(--black)" }}>
                       {info.value}
                     </p>
                   </div>

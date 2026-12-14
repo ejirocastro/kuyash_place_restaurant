@@ -1,20 +1,21 @@
 "use client";
 
-import { Phone, Mail, MapPin, Clock, MessageCircle, Share2 } from "lucide-react";
+import { Phone, Mail, MapPin, Clock, Share2 } from "lucide-react";
+import { BUSINESS } from "@/lib/data/business";
 
 export default function ContactInfo() {
   const contactDetails = [
     {
       icon: Phone,
       label: "Phone",
-      value: "+234 123 456 7890",
-      subvalue: "Mon-Sun, 11AM - 10PM",
+      value: BUSINESS.phones[0].display,
+      subvalue: BUSINESS.phones[1]?.display,
       color: "var(--red)",
     },
     {
       icon: Mail,
       label: "Email",
-      value: "hello@kuyashplace.com",
+      value: BUSINESS.email,
       subvalue: "We'll respond within 24 hours",
       color: "#10b981",
     },
@@ -34,12 +35,13 @@ export default function ContactInfo() {
     },
   ];
 
-  const socials = [
-    { icon: Share2, label: "Instagram", url: "#", color: "#ec4899" },
-    { icon: Share2, label: "Facebook", url: "#", color: "#3b82f6" },
-    { icon: Share2, label: "Twitter", url: "#", color: "#1da1f2" },
-    { icon: MessageCircle, label: "WhatsApp", url: "#", color: "#10b981" },
-  ];
+  // Only accounts that exist; add Facebook, X or WhatsApp once they do
+  const socials = BUSINESS.instagram.map((profile) => ({
+    icon: Share2,
+    label: profile.handle,
+    url: profile.url,
+    color: "#ec4899",
+  }));
 
   return (
     <div className="space-y-4">
@@ -81,13 +83,15 @@ export default function ContactInfo() {
           <p className="text-sm font-bold mb-3" style={{ color: "var(--black)" }}>
             Follow Us
           </p>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-2 gap-2">
             {socials.map((social) => {
               const Icon = social.icon;
               return (
                 <a
                   key={social.label}
                   href={social.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="flex flex-col items-center gap-1 p-2 rounded-lg transition-all hover:shadow-md"
                   style={{ background: `${social.color}08` }}
                 >
@@ -106,15 +110,6 @@ export default function ContactInfo() {
           </div>
         </div>
 
-        {/* Emergency Contact */}
-        <div className="mt-6 p-3 rounded-lg" style={{ background: "var(--gray-light)" }}>
-          <p className="text-xs font-bold mb-1" style={{ color: "var(--black)" }}>
-            Need Immediate Assistance?
-          </p>
-          <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-            Call our 24/7 hotline: <span className="font-bold" style={{ color: "var(--red)" }}>+234 800 KUYASH</span>
-          </p>
-        </div>
       </div>
     </div>
   );

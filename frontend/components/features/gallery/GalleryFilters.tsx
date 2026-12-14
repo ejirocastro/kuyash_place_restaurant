@@ -1,7 +1,7 @@
 "use client";
 
 import { Utensils, Home, PartyPopper, Users, Sparkles, Grid } from "lucide-react";
-import type { GalleryCategory } from "@/app/gallery/page";
+import type { GalleryCategory } from "@/app/gallery/GalleryPageClient";
 
 interface GalleryFiltersProps {
   selectedCategory: GalleryCategory;

@@ -31,13 +31,13 @@ export default function AcademyHero({ totalCourses }: AcademyHeroProps) {
             </p>
           </div>
 
-          <div className="flex gap-3 sm:gap-4 lg:gap-6 overflow-x-auto pb-2 lg:pb-0">
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:gap-4 lg:flex-nowrap lg:gap-6">
             {stats.map((stat, idx) => {
               const Icon = stat.icon;
               return (
                 <div
                   key={idx}
-                  className="bg-white rounded-lg px-3 py-2 sm:px-4 sm:py-3 flex items-center gap-2 sm:gap-3 min-w-fit transition-all hover:shadow-md"
+                  className="bg-white rounded-lg px-3 py-2 sm:px-4 sm:py-3 flex items-center gap-2 sm:gap-3 min-w-0 transition-all hover:shadow-md"
                   style={{ border: "1px solid var(--gray-mid)" }}
                 >
                   <div
@@ -46,11 +46,11 @@ export default function AcademyHero({ totalCourses }: AcademyHeroProps) {
                   >
                     <Icon className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: stat.color }} />
                   </div>
-                  <div className="text-left">
+                  <div className="text-left min-w-0">
                     <p className="font-black text-lg sm:text-xl leading-none mb-0.5" style={{ fontFamily: "var(--font-playfair)", color: "var(--black)" }}>
                       {stat.value}
                     </p>
-                    <p className="text-[10px] sm:text-xs font-semibold whitespace-nowrap" style={{ color: "var(--text-muted)" }}>
+                    <p className="text-[10px] sm:text-xs font-semibold truncate" style={{ color: "var(--text-muted)" }}>
                       {stat.label}
                     </p>
                   </div>

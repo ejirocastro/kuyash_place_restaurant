@@ -4,12 +4,12 @@ import { Trophy, Star, Award, Medal, Crown, Zap } from "lucide-react";
 
 export default function AchievementsSection() {
   const achievements = [
-    { icon: Trophy, title: "Best Restaurant 2024", org: "Lagos Food Awards", color: "#f59e0b" },
+    { icon: Trophy, title: "Best Restaurant 2024", org: "Lagos Food Awards", color: "var(--red)" },
     { icon: Star, title: "Michelin Guide Featured", org: "Michelin Guide", color: "var(--red)" },
-    { icon: Award, title: "5-Star Rating", org: "TripAdvisor Excellence", color: "#10b981" },
-    { icon: Medal, title: "Top 10 in Nigeria", org: "National Dining Awards", color: "#3b82f6" },
-    { icon: Crown, title: "Chef of the Year", org: "Culinary Institute", color: "#8b5cf6" },
-    { icon: Zap, title: "Innovation Award", org: "Restaurant Tech Summit", color: "#ec4899" },
+    { icon: Award, title: "5-Star Rating", org: "TripAdvisor Excellence", color: "var(--red)" },
+    { icon: Medal, title: "Top 10 in Nigeria", org: "National Dining Awards", color: "var(--red)" },
+    { icon: Crown, title: "Chef of the Year", org: "Culinary Institute", color: "var(--red)" },
+    { icon: Zap, title: "Innovation Award", org: "Restaurant Tech Summit", color: "var(--red)" },
   ];
 
   return (
@@ -30,11 +30,11 @@ export default function AchievementsSection() {
             <div
               key={idx}
               className="flex flex-col items-center text-center p-4 rounded-xl transition-all hover:shadow-lg hover:-translate-y-1"
-              style={{ background: `${achievement.color}08`, border: `1px solid ${achievement.color}30` }}
+              style={{ background: "rgba(217,4,41,0.04)", border: "1px solid rgba(217,4,41,0.2)" }}
             >
               <div
                 className="w-14 h-14 rounded-full flex items-center justify-center mb-3"
-                style={{ background: `${achievement.color}20` }}
+                style={{ background: "rgba(217,4,41,0.12)" }}
               >
                 <Icon className="w-7 h-7" style={{ color: achievement.color }} />
               </div>

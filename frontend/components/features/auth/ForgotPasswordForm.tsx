@@ -1,23 +1,29 @@
 "use client";
 
-import { useState } from "react";
-import { Mail, ArrowLeft, Send, CheckCircle } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { ArrowLeft, CheckCircle2, Send } from "lucide-react";
+import InputField from "./InputField";
 
 interface ForgotPasswordFormProps {
   onSuccess: () => void;
   onBackToLogin: () => void;
 }
 
+const EMAIL_RE = /[^\s@]+@[^\s@]+\.[^\s@]+/;
+
 export default function ForgotPasswordForm({ onSuccess, onBackToLogin }: ForgotPasswordFormProps) {
   const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
+    if (!email.trim()) return setError("Email is required");
+    if (!EMAIL_RE.test(email)) return setError("Enter a valid email address");
 
-    // Simulate API call
+    setIsLoading(true);
+    // TODO: replace with the real password-reset API call
     setTimeout(() => {
       setIsLoading(false);
       setEmailSent(true);
@@ -26,107 +32,66 @@ export default function ForgotPasswordForm({ onSuccess, onBackToLogin }: ForgotP
 
   if (emailSent) {
     return (
-      <div className="text-center py-8">
-        <div
-          className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
-          style={{ background: "#10b98115" }}
-        >
-          <CheckCircle className="w-8 h-8" style={{ color: "#10b981" }} />
+      <div className="text-center py-4">
+        <div className="w-14 h-14 mx-auto mb-4 rounded-full flex items-center justify-center bg-red/10 border-2 border-red/20">
+          <CheckCircle2 className="w-7 h-7 text-red" />
         </div>
-
-        <h3 className="font-black text-xl mb-2" style={{ color: "var(--black)" }}>
-          Check Your Email
+        <h3 className="text-lg font-bold text-black" style={{ fontFamily: "var(--font-playfair)" }}>
+          Check your email
         </h3>
-
-        <p className="text-sm mb-6" style={{ color: "var(--text-muted)" }}>
-          We've sent a password reset link to <strong>{email}</strong>
+        <p className="mt-1 mb-6 text-sm text-text-muted">
+          We&apos;ve sent a reset link to <strong className="text-black">{email}</strong>. It expires in 1 hour.
         </p>
-
-        <div className="space-y-3">
-          <button
-            onClick={onSuccess}
-            className="w-full px-6 py-3 rounded-lg font-bold transition-all hover:opacity-90"
-            style={{ background: "var(--red)", color: "white" }}
-          >
-            Back to Login
-          </button>
-
-          <button
-            onClick={() => setEmailSent(false)}
-            className="w-full px-6 py-3 rounded-lg font-bold transition-all hover:opacity-90"
-            style={{ background: "var(--gray-light)", color: "var(--black)" }}
-          >
-            Resend Email
-          </button>
-        </div>
-
-        <div className="mt-6 p-4 rounded-lg" style={{ background: "var(--gray-light)" }}>
-          <p className="text-xs font-semibold" style={{ color: "var(--text-muted)" }}>
-            Didn't receive the email? Check your spam folder or try again.
-          </p>
-        </div>
+        <button
+          type="button"
+          onClick={onSuccess}
+          className="w-full py-3 rounded-xl text-sm font-bold text-white bg-red hover:bg-red-dark active:bg-black transition-colors"
+        >
+          Back to sign in
+        </button>
+        <button
+          type="button"
+          onClick={() => setEmailSent(false)}
+          className="mt-3 text-xs font-semibold text-text-muted hover:text-black transition-colors"
+        >
+          Didn&apos;t get it? Resend
+        </button>
       </div>
     );
   }
 
   return (
-    <div>
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <InputField
+        name="reset-email"
+        type="email"
+        label="Email"
+        autoComplete="email"
+        placeholder="you@example.com"
+        autoFocus
+        value={email}
+        onChange={(e) => {
+          setEmail(e.target.value);
+          if (error) setError("");
+        }}
+        error={error}
+      />
+
       <button
-        onClick={onBackToLogin}
-        className="flex items-center gap-2 mb-6 font-bold text-sm transition-all hover:opacity-80"
-        style={{ color: "var(--red)" }}
+        type="submit"
+        disabled={isLoading}
+        className="w-full py-3 rounded-xl flex items-center justify-center gap-2 text-sm font-bold text-white bg-red hover:bg-red-dark active:bg-black disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
       >
-        <ArrowLeft className="w-4 h-4" />
-        Back to Login
+        {isLoading ? "Sending…" : (<>Send reset link <Send className="w-4 h-4" /></>)}
       </button>
 
-      <p className="text-sm mb-6" style={{ color: "var(--text-muted)" }}>
-        Enter your email address and we'll send you a link to reset your password
-      </p>
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Email */}
-        <div>
-          <label className="block text-sm font-bold mb-2" style={{ color: "var(--black)" }}>
-            Email Address
-          </label>
-          <div className="relative">
-            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5" style={{ color: "var(--text-muted)" }} />
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              required
-              className="w-full pl-12 pr-4 py-3 rounded-lg border font-semibold"
-              style={{ borderColor: "var(--gray-mid)" }}
-            />
-          </div>
-        </div>
-
-        {/* Submit */}
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="w-full px-6 py-3 rounded-lg font-bold flex items-center justify-center gap-2 transition-all hover:opacity-90 disabled:opacity-50"
-          style={{ background: "var(--red)", color: "white" }}
-        >
-          {isLoading ? (
-            "Sending..."
-          ) : (
-            <>
-              <Send className="w-5 h-5" />
-              Send Reset Link
-            </>
-          )}
-        </button>
-      </form>
-
-      <div className="mt-6 p-4 rounded-lg" style={{ background: "var(--gray-light)" }}>
-        <p className="text-xs font-semibold" style={{ color: "var(--text-muted)" }}>
-          <span style={{ color: "var(--red)" }}>Note:</span> The reset link will expire in 1 hour for security reasons.
-        </p>
-      </div>
-    </div>
+      <button
+        type="button"
+        onClick={onBackToLogin}
+        className="w-full flex items-center justify-center gap-1.5 text-sm font-semibold text-red hover:text-red-dark transition-colors"
+      >
+        <ArrowLeft className="w-4 h-4" /> Back to sign in
+      </button>
+    </form>
   );
 }

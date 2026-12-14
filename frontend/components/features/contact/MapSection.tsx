@@ -23,7 +23,7 @@ export default function MapSection() {
 
       <div className="grid lg:grid-cols-3 gap-6">
         {/* Map Placeholder */}
-        <div className="lg:col-span-2 aspect-video lg:aspect-auto rounded-xl overflow-hidden" style={{ background: "var(--gray-light)", minHeight: "300px" }}>
+        <div className="lg:col-span-2 h-64 sm:h-auto sm:aspect-video lg:aspect-auto lg:min-h-75 rounded-xl overflow-hidden" style={{ background: "var(--gray-light)" }}>
           <div className="w-full h-full flex flex-col items-center justify-center gap-3">
             <MapPin className="w-16 h-16" style={{ color: "var(--red)" }} />
             <p className="font-bold text-lg" style={{ color: "var(--black)" }}>

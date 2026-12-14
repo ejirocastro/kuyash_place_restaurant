@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { X, Calendar, Clock, Users, CheckCircle, CreditCard } from "lucide-react";
-import type { Course } from "@/app/academy/page";
+import type { Course } from "@/app/academy/AcademyPageClient";
 
 interface EnrollmentModalProps {
   course: Course;
@@ -173,7 +173,7 @@ export default function EnrollmentModal({ course, onClose }: EnrollmentModalProp
                       onClick={() => setFormData({ ...formData, paymentMethod: method.value as any })}
                       className="w-full p-4 rounded-xl text-left transition-all"
                       style={{
-                        background: formData.paymentMethod === method.value ? "var(--red)08" : "var(--gray-light)",
+                        background: formData.paymentMethod === method.value ? "rgba(217,4,41,0.05)" : "var(--gray-light)",
                         border: `2px solid ${formData.paymentMethod === method.value ? "var(--red)" : "var(--gray-mid)"}`,
                       }}
                     >

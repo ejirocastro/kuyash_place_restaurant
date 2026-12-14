@@ -16,21 +16,21 @@ export default function TeamSection() {
       role: "Executive Chef",
       bio: "Specializes in fusion cuisine and modern Nigerian dishes",
       icon: Award,
-      color: "#f59e0b",
+      color: "var(--red)",
     },
     {
       name: "David Adeleke",
       role: "Pastry Chef",
       bio: "Award-winning dessert creator with international experience",
       icon: Sparkles,
-      color: "#8b5cf6",
+      color: "var(--red)",
     },
     {
       name: "Grace Nnamdi",
       role: "Restaurant Manager",
       bio: "15 years in hospitality, ensuring exceptional guest experiences",
       icon: Users,
-      color: "#10b981",
+      color: "var(--red)",
     },
   ];
 
@@ -57,7 +57,7 @@ export default function TeamSection() {
               {/* Avatar Placeholder */}
               <div
                 className="h-48 flex items-center justify-center"
-                style={{ background: `${member.color}15` }}
+                style={{ background: "rgba(217,4,41,0.1)" }}
               >
                 <div
                   className="w-20 h-20 rounded-full flex items-center justify-center"

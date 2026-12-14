@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { X, Plus, Minus, ShoppingCart, Heart, Share2, AlertCircle } from "lucide-react";
+import { X, Plus, Minus, ShoppingCart, Heart, Share2 } from "lucide-react";
 import type { MenuItem } from "@/lib/types";
+import { cartLineFor, formatNaira, menuItemId } from "@/lib/data/menu";
 import { useCartStore } from "@/lib/store/cartStore";
 import { useWishlistStore } from "@/lib/store/wishlistStore";
 
@@ -12,119 +13,24 @@ interface MenuItemDetailModalProps {
   onClose: () => void;
 }
 
-interface Customization {
-  id: string;
-  name: string;
-  options: { id: string; name: string; price: number }[];
-  required: boolean;
-  multiSelect: boolean;
-}
-
-const MOCK_CUSTOMIZATIONS: Customization[] = [
-  {
-    id: "spice",
-    name: "Spice Level",
-    required: true,
-    multiSelect: false,
-    options: [
-      { id: "mild", name: "Mild", price: 0 },
-      { id: "medium", name: "Medium", price: 0 },
-      { id: "hot", name: "Hot", price: 0 },
-      { id: "extra-hot", name: "Extra Hot", price: 0 },
-    ],
-  },
-  {
-    id: "size",
-    name: "Portion Size",
-    required: true,
-    multiSelect: false,
-    options: [
-      { id: "regular", name: "Regular", price: 0 },
-      { id: "large", name: "Large (+₦500)", price: 500 },
-      { id: "family", name: "Family Size (+₦1000)", price: 1000 },
-    ],
-  },
-  {
-    id: "extras",
-    name: "Add-ons",
-    required: false,
-    multiSelect: true,
-    options: [
-      { id: "extra-meat", name: "Extra Meat", price: 300 },
-      { id: "extra-cheese", name: "Extra Cheese", price: 200 },
-      { id: "avocado", name: "Avocado", price: 150 },
-      { id: "plantain", name: "Fried Plantain", price: 100 },
-    ],
-  },
-];
-
 export default function MenuItemDetailModal({ item, isOpen, onClose }: MenuItemDetailModalProps) {
   const [quantity, setQuantity] = useState(1);
-  const [selectedOptions, setSelectedOptions] = useState<Record<string, string[]>>({});
+  // Only items sold in sizes (fresh juices) have options; the first size is preselected
+  const [sizeIndex, setSizeIndex] = useState(0);
   const [specialInstructions, setSpecialInstructions] = useState("");
   const { addItem } = useCartStore();
   const { addItem: addToWishlist, isInWishlist } = useWishlistStore();
 
   if (!isOpen) return null;
 
-  const basePrice = parseFloat(item.price.replace("₦", "").replace(",", ""));
-
-  // Calculate additional price from customizations
-  const additionalPrice = Object.entries(selectedOptions).reduce((total, [customizationId, optionIds]) => {
-    const customization = MOCK_CUSTOMIZATIONS.find(c => c.id === customizationId);
-    if (!customization) return total;
-
-    return total + optionIds.reduce((sum, optionId) => {
-      const option = customization.options.find(o => o.id === optionId);
-      return sum + (option?.price || 0);
-    }, 0);
-  }, 0);
-
-  const totalPrice = (basePrice + additionalPrice) * quantity;
-
-  const handleOptionToggle = (customizationId: string, optionId: string, multiSelect: boolean) => {
-    setSelectedOptions(prev => {
-      const current = prev[customizationId] || [];
-
-      if (multiSelect) {
-        // Toggle in array
-        if (current.includes(optionId)) {
-          return { ...prev, [customizationId]: current.filter(id => id !== optionId) };
-        } else {
-          return { ...prev, [customizationId]: [...current, optionId] };
-        }
-      } else {
-        // Replace with single selection
-        return { ...prev, [customizationId]: [optionId] };
-      }
-    });
-  };
-
-  const getItemId = () => item.imageKey || item.name.toLowerCase().replace(/\s+/g, "-");
-
-  const canAddToCart = () => {
-    // Check if all required customizations are selected
-    return MOCK_CUSTOMIZATIONS.filter(c => c.required).every(c =>
-      selectedOptions[c.id] && selectedOptions[c.id].length > 0
-    );
-  };
+  const size = item.sizes?.[sizeIndex];
+  const line = cartLineFor(item, size);
+  const totalPrice = line.price * quantity;
+  const getItemId = () => menuItemId(item);
 
   const handleAddToCart = () => {
-    if (!canAddToCart()) {
-      alert("Please select all required options");
-      return;
-    }
-
-    addItem({
-      id: getItemId(),
-      name: item.name,
-      description: item.description,
-      price: basePrice + additionalPrice,
-      quantity,
-      imageKey: item.imageKey,
-    });
-
-    alert(`Added ${quantity}x ${item.name} to cart!`);
+    addItem({ ...line, quantity });
+    alert(`Added ${quantity}x ${line.name} to cart!`);
     onClose();
   };
 
@@ -192,70 +98,52 @@ export default function MenuItemDetailModal({ item, isOpen, onClose }: MenuItemD
             <h2 className="font-black text-2xl sm:text-3xl mb-2" style={{ fontFamily: "var(--font-playfair)", color: "var(--black)" }}>
               {item.name}
             </h2>
-            <p className="text-sm sm:text-base mb-3" style={{ color: "var(--text-muted)" }}>
-              {item.description}
-            </p>
-            <p className="font-black text-2xl" style={{ fontFamily: "var(--font-playfair)", color: "var(--red)" }}>
-              {item.price}
-            </p>
-          </div>
-
-          {/* Allergen Warning */}
-          <div className="mb-6 p-4 rounded-lg flex items-start gap-3" style={{ background: "#fef3c715", border: "1px solid #fef3c7" }}>
-            <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: "#f59e0b" }} />
-            <div>
-              <p className="font-bold text-sm mb-1" style={{ color: "var(--black)" }}>Allergen Information</p>
-              <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-                Contains: Gluten, Dairy. May contain traces of nuts.
+            {item.description && (
+              <p className="text-sm sm:text-base mb-3" style={{ color: "var(--text-muted)" }}>
+                {item.description}
               </p>
-            </div>
+            )}
+            <p className="font-black text-2xl" style={{ fontFamily: "var(--font-playfair)", color: "var(--red)" }}>
+              {size ? formatNaira(size.price) : item.price}
+            </p>
           </div>
 
-          {/* Customizations */}
-          <div className="space-y-6 mb-6">
-            {MOCK_CUSTOMIZATIONS.map((customization) => (
-              <div key={customization.id}>
-                <div className="flex items-center gap-2 mb-3">
-                  <h3 className="font-black text-lg" style={{ color: "var(--black)" }}>
-                    {customization.name}
-                  </h3>
-                  {customization.required && (
-                    <span className="px-2 py-0.5 rounded-full text-xs font-bold text-white" style={{ background: "var(--red)" }}>
-                      Required
-                    </span>
-                  )}
-                </div>
-
-                <div className="grid sm:grid-cols-2 gap-2">
-                  {customization.options.map((option) => {
-                    const isSelected = selectedOptions[customization.id]?.includes(option.id);
-                    return (
-                      <button
-                        key={option.id}
-                        onClick={() => handleOptionToggle(customization.id, option.id, customization.multiSelect)}
-                        className="p-3 rounded-lg text-left transition-all"
-                        style={{
-                          background: isSelected ? "var(--red)08" : "var(--gray-light)",
-                          border: `2px solid ${isSelected ? "var(--red)" : "var(--gray-mid)"}`,
-                        }}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="font-bold text-sm" style={{ color: "var(--black)" }}>
-                            {option.name}
-                          </span>
-                          {option.price > 0 && (
-                            <span className="text-xs font-bold" style={{ color: "var(--red)" }}>
-                              +₦{option.price}
-                            </span>
-                          )}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
+          {/* Size */}
+          {item.sizes && (
+            <div className="mb-6">
+              <h3 className="font-black text-lg mb-3" style={{ color: "var(--black)" }}>
+                Size
+              </h3>
+              <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Size">
+                {item.sizes.map((option, index) => {
+                  const isSelected = index === sizeIndex;
+                  return (
+                    <button
+                      key={option.label}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      onClick={() => setSizeIndex(index)}
+                      className="p-3 rounded-lg text-left transition-all"
+                      style={{
+                        background: isSelected ? "rgba(217,4,41,0.05)" : "var(--gray-light)",
+                        border: `2px solid ${isSelected ? "var(--red)" : "var(--gray-mid)"}`,
+                      }}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-sm" style={{ color: "var(--black)" }}>
+                          {option.label}
+                        </span>
+                        <span className="text-xs font-bold" style={{ color: "var(--red)" }}>
+                          {formatNaira(option.price)}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
-            ))}
-          </div>
+            </div>
+          )}
 
           {/* Special Instructions */}
           <div className="mb-6">
@@ -298,12 +186,11 @@ export default function MenuItemDetailModal({ item, isOpen, onClose }: MenuItemD
             {/* Add to Cart */}
             <button
               onClick={handleAddToCart}
-              disabled={!canAddToCart()}
               className="flex-1 px-6 py-3 rounded-lg font-bold flex items-center justify-center gap-2 transition-all hover:opacity-90 disabled:opacity-40"
               style={{ background: "var(--red)", color: "white" }}
             >
               <ShoppingCart className="w-5 h-5" />
-              Add to Cart • ₦{totalPrice.toLocaleString()}
+              Add to Cart • {formatNaira(totalPrice)}
             </button>
           </div>
         </div>

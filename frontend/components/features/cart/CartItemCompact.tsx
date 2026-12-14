@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Plus, Minus, Trash2, Heart, Package } from "lucide-react";
 import { useCartStore, type CartItem } from "@/lib/store/cartStore";
 import { useWishlistStore } from "@/lib/store/wishlistStore";
+import DishImage from "@/components/ui/DishImage";
 
 interface CartItemCompactProps {
   item: CartItem;
@@ -36,16 +37,7 @@ export default function CartItemCompact({ item }: CartItemCompactProps) {
     <div className="flex gap-3 sm:gap-4 p-3 rounded-lg hover:bg-gray-50 transition-all" style={{ border: "1px solid var(--gray-mid)" }}>
       {/* Image */}
       <div className="shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-lg overflow-hidden relative" style={{ background: "var(--cream)" }}>
-        {item.imageKey ? (
-          <Image
-            src={`/assets/menu/${item.imageKey}.png`}
-            alt={item.name}
-            fill
-            className="object-cover"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-3xl">🍽️</div>
-        )}
+        <DishImage imageKey={item.imageKey} alt={item.name} sizes="96px" placeholderClassName="text-3xl" />
       </div>
 
       {/* Details */}
