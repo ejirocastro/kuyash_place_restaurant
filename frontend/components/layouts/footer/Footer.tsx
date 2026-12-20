@@ -41,11 +41,11 @@ export default function Footer() {
           />
         </div>
 
-        <div className="flex flex-wrap justify-center gap-4 mb-4 text-xs">
+        <div className="flex flex-wrap justify-center gap-x-4 -mt-2 mb-2 text-xs">
           {LEGAL_LINKS.map((link, i) => (
             <span key={link.href} className="flex items-center gap-4">
               {i > 0 && <span className="text-white/20" aria-hidden>•</span>}
-              <Link href={link.href} className="text-white/60 hover:text-white transition-colors">
+              <Link href={link.href} className="inline-block py-2 text-white/60 hover:text-white transition-colors">
                 {link.label}
               </Link>
             </span>

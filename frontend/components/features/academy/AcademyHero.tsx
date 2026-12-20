@@ -50,7 +50,7 @@ export default function AcademyHero({ totalCourses }: AcademyHeroProps) {
                     <p className="font-black text-lg sm:text-xl leading-none mb-0.5" style={{ fontFamily: "var(--font-playfair)", color: "var(--black)" }}>
                       {stat.value}
                     </p>
-                    <p className="text-[10px] sm:text-xs font-semibold truncate" style={{ color: "var(--text-muted)" }}>
+                    <p className="text-[10px] sm:text-xs font-semibold max-sm:leading-tight sm:truncate" style={{ color: "var(--text-muted)" }}>
                       {stat.label}
                     </p>
                   </div>

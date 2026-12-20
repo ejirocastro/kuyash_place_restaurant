@@ -42,7 +42,7 @@ export default function ReservationHero() {
                   >
                     <Icon className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: feature.color }} />
                   </div>
-                  <p className="text-xs sm:text-sm font-bold truncate min-w-0" style={{ color: "var(--black)" }}>
+                  <p className="text-xs sm:text-sm font-bold max-sm:leading-tight min-w-0 sm:truncate" style={{ color: "var(--black)" }}>
                     {feature.label}
                   </p>
                 </div>

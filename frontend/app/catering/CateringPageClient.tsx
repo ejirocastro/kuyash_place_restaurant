@@ -145,7 +145,7 @@ export default function CateringPage() {
               >
                 {pkg.popular && (
                   <div
-                    className="absolute -top-4 left-1/2 -translate-x-1/2 px-6 py-1 rounded-full text-xs font-bold text-white"
+                    className="absolute -top-4 left-1/2 -translate-x-1/2 px-6 py-1 rounded-full text-xs font-bold text-white whitespace-nowrap"
                     style={{ background: "var(--red)" }}
                   >
                     MOST POPULAR

@@ -30,7 +30,7 @@ export default function ChatPanel({ messages, input, onInputChange, onSend, onCl
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 20, scale: 0.95 }}
       transition={{ duration: 0.25, ease: [0.25, 0.1, 0.25, 1] }}
-      className="w-80 rounded-2xl overflow-hidden flex flex-col"
+      className="w-[calc(100vw-2rem)] max-w-80 rounded-2xl overflow-hidden flex flex-col"
       style={{
         background: "#fff",
         boxShadow: "0 24px 64px rgba(0,0,0,0.18), 0 4px 16px rgba(0,0,0,0.08)",

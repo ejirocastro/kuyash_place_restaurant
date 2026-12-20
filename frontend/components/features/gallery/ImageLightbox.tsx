@@ -123,8 +123,8 @@ export default function ImageLightbox({ image, allImages, onClose, onNavigate }:
 
         {/* Info Section */}
         <div className="bg-white rounded-xl p-4 sm:p-6">
-          <div className="flex items-start justify-between gap-4 mb-3">
-            <div className="flex-1">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4 mb-3">
+            <div className="flex-1 min-w-0">
               <h2 className="font-black text-xl sm:text-2xl mb-1" style={{ fontFamily: "var(--font-playfair)", color: "var(--black)" }}>
                 {image.title}
               </h2>
@@ -134,7 +134,7 @@ export default function ImageLightbox({ image, allImages, onClose, onNavigate }:
             </div>
 
             {/* Action Buttons */}
-            <div className="flex gap-2">
+            <div className="flex gap-2 shrink-0">
               <button
                 onClick={() => setIsFavorite(!isFavorite)}
                 className="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:scale-110"

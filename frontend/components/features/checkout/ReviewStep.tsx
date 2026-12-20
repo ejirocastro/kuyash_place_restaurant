@@ -178,7 +178,7 @@ export default function ReviewStep({ deliveryData, paymentData, onBack, onConfir
         </div>
 
         {/* Action Buttons */}
-        <div className="flex gap-4 mt-8">
+        <div className="flex flex-col-reverse sm:flex-row gap-3 sm:gap-4 mt-8">
           <button
             type="button"
             onClick={onBack}

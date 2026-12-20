@@ -17,11 +17,13 @@ interface OrderSummaryProps {
     subtotal: number;
     deliveryFee: number;
     tax: number;
+    discount?: number;
     total: number;
   };
+  promoCode?: string;
 }
 
-export default function OrderSummary({ deliveryAddress, paymentMethod, pricing }: OrderSummaryProps) {
+export default function OrderSummary({ deliveryAddress, paymentMethod, pricing, promoCode }: OrderSummaryProps) {
   const paymentIcons = {
     card: CreditCard,
     transfer: Wallet,
@@ -79,6 +81,12 @@ export default function OrderSummary({ deliveryAddress, paymentMethod, pricing }
           <span style={{ color: "var(--text-muted)" }}>Subtotal</span>
           <span className="font-semibold" style={{ color: "var(--black)" }}>₦{pricing.subtotal.toFixed(2)}</span>
         </div>
+        {pricing.discount ? (
+          <div className="flex justify-between text-sm">
+            <span style={{ color: "var(--red)" }}>Discount{promoCode ? ` (${promoCode})` : ""}</span>
+            <span className="font-semibold" style={{ color: "var(--red)" }}>-₦{pricing.discount.toFixed(2)}</span>
+          </div>
+        ) : null}
         <div className="flex justify-between text-sm">
           <span style={{ color: "var(--text-muted)" }}>Delivery Fee</span>
           <span className="font-semibold" style={{ color: "var(--black)" }}>₦{pricing.deliveryFee.toFixed(2)}</span>

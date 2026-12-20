@@ -167,7 +167,7 @@ export default function PaymentStep({ onNext, onBack }: PaymentStepProps) {
         )}
 
         {/* Action Buttons */}
-        <div className="flex gap-4 mt-6">
+        <div className="flex flex-col-reverse sm:flex-row gap-3 sm:gap-4 mt-6">
           <button
             type="button"
             onClick={onBack}

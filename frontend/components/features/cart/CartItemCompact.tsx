@@ -44,7 +44,7 @@ export default function CartItemCompact({ item }: CartItemCompactProps) {
         {/* Name + price */}
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <h3 className="font-bold text-sm sm:text-base truncate" style={{ color: "var(--black)" }}>
+            <h3 className="font-bold text-sm sm:text-base max-sm:line-clamp-2 max-sm:break-words sm:truncate" style={{ color: "var(--black)" }}>
               {item.name}
             </h3>
             <p className="text-xs mt-0.5 line-clamp-1" style={{ color: "var(--text-muted)" }}>
@@ -62,7 +62,7 @@ export default function CartItemCompact({ item }: CartItemCompactProps) {
         </div>
 
         {/* Actions Row */}
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
           {/* Quantity */}
           <div className="flex items-center gap-1">
             <button
@@ -87,7 +87,7 @@ export default function CartItemCompact({ item }: CartItemCompactProps) {
             </button>
           </div>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 ml-auto">
             {/* Save for later */}
             <button
               onClick={handleSaveForLater}

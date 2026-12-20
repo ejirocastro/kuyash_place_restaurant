@@ -6,7 +6,7 @@ import { unsplashLoader } from "@/lib/assets/unsplashLoader";
 
 export default function AmbianceSection() {
   return (
-    <section style={{ background: "#ffffff" }} className="py-16 md:py-24">
+    <section style={{ background: "#ffffff" }} className="py-16 md:py-24 overflow-x-clip">
       <div className="max-w-7xl mx-auto px-6 md:px-14">
         <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-center">
 

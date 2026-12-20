@@ -28,7 +28,7 @@ export default function FooterNewsletter() {
           placeholder="Your email address"
           autoComplete="email"
           required
-          className="w-full px-4 py-3 rounded-xl text-sm outline-none transition-all duration-200 bg-white/7 border border-white/12 text-white placeholder:text-white/45 focus:border-white/40"
+          className="w-full px-4 py-3 rounded-xl text-base sm:text-sm pointer-coarse:text-base outline-none transition-all duration-200 bg-white/7 border border-white/12 text-white placeholder:text-white/45 focus:border-white/40"
         />
         <button
           type="submit"

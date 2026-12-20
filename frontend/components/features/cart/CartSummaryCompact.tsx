@@ -91,7 +91,7 @@ export default function CartSummaryCompact() {
                   onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
                   onKeyDown={(e) => e.key === "Enter" && handleApplyPromo()}
                   placeholder="Promo code"
-                  className="flex-1 px-3 py-2 text-xs rounded-lg border outline-none transition-colors focus:border-red-500"
+                  className="flex-1 min-w-0 px-3 py-2 text-base sm:text-xs pointer-coarse:text-base rounded-lg border outline-none transition-colors focus:border-red-500"
                   style={{ borderColor: "var(--gray-mid)" }}
                 />
                 <button
@@ -114,7 +114,7 @@ export default function CartSummaryCompact() {
               {!showPromos && availablePromos.length > 0 && (
                 <button
                   onClick={() => setShowPromos(true)}
-                  className="text-[10px] font-semibold mt-2 transition-colors hover:opacity-70"
+                  className="text-xs font-semibold mt-1 py-1.5 transition-colors hover:opacity-70"
                   style={{ color: "var(--red)" }}
                 >
                   View {availablePromos.length} available codes

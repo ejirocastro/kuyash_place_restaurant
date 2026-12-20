@@ -204,7 +204,7 @@ function DateTimeStep({
               <button
                 key={time}
                 onClick={() => updateReservation({ time })}
-                className="px-3 py-2 rounded-lg font-bold text-xs sm:text-sm transition-all"
+                className="px-1 sm:px-3 py-2.5 sm:py-2 rounded-lg font-bold text-xs sm:text-sm whitespace-nowrap transition-all"
                 style={{
                   background: reservation.time === time ? "var(--red)" : "white",
                   color: reservation.time === time ? "white" : "var(--black)",

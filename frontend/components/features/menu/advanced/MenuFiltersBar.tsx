@@ -44,20 +44,20 @@ export default function MenuFiltersBar({
             value={filters.search}
             onChange={(e) => onFiltersChange({ ...filters, search: e.target.value })}
             placeholder="Search dishes, ingredients..."
-            className="flex-1 min-w-0 outline-none text-base sm:text-sm"
+            className="flex-1 min-w-0 outline-none text-base sm:text-sm pointer-coarse:text-base"
             style={{ color: "var(--black)" }}
           />
         </div>
 
-        {/* Sort, filters and view controls share one row on phones */}
-        <div className="flex items-stretch gap-2 sm:gap-3">
+        {/* Sort, filters and view controls share one row; on narrow phones sort takes its own row */}
+        <div className="flex flex-wrap min-[420px]:flex-nowrap items-stretch gap-2 sm:gap-3">
         {/* Sort Dropdown */}
-        <div className="flex-1 md:flex-none min-w-0 flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-lg border" style={{ borderColor: "var(--gray-mid)" }}>
+        <div className="basis-full min-[420px]:basis-auto flex-1 md:flex-none min-w-0 flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-lg border" style={{ borderColor: "var(--gray-mid)" }}>
           <ArrowUpDown className="w-4 h-4 shrink-0" style={{ color: "var(--text-muted)" }} />
           <select
             value={filters.sortBy}
             onChange={(e) => onFiltersChange({ ...filters, sortBy: e.target.value as SortOption })}
-            className="w-full min-w-0 outline-none text-sm font-semibold cursor-pointer bg-transparent"
+            className="w-full min-w-0 outline-none text-base sm:text-sm pointer-coarse:text-base font-semibold cursor-pointer bg-transparent"
             aria-label="Sort dishes"
             style={{ color: "var(--black)" }}
           >
@@ -73,7 +73,7 @@ export default function MenuFiltersBar({
         <button
           onClick={onShowFilters}
           aria-label="Filters"
-          className="shrink-0 relative flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-lg font-semibold text-sm transition-all hover:opacity-80"
+          className="flex-1 min-[420px]:flex-none shrink-0 relative flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-lg font-semibold text-sm transition-all hover:opacity-80"
           style={{
             border: `2px solid ${activeFiltersCount > 0 ? "var(--red)" : "var(--gray-mid)"}`,
             background: activeFiltersCount > 0 ? "rgba(217,4,41,0.05)" : "white",
@@ -81,7 +81,7 @@ export default function MenuFiltersBar({
           }}
         >
           <SlidersHorizontal className="w-4 h-4" />
-          <span className="hidden sm:inline">Filters</span>
+          <span className="min-[420px]:hidden sm:inline">Filters</span>
           {activeFiltersCount > 0 && (
             <span className="absolute -top-2 -right-2 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white" style={{ background: "var(--red)" }}>
               {activeFiltersCount}

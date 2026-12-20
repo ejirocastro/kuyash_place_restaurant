@@ -177,7 +177,7 @@ export default function MenuItemDetailModal({ item, isOpen, onClose }: MenuItemD
               >
                 <Minus className="w-4 h-4" />
               </button>
-              <span className="font-black text-xl w-8 text-center" style={{ color: "var(--black)" }}>
+              <span className="font-black text-xl w-6 sm:w-8 text-center" style={{ color: "var(--black)" }}>
                 {quantity}
               </span>
               <button
@@ -193,10 +193,10 @@ export default function MenuItemDetailModal({ item, isOpen, onClose }: MenuItemD
             {/* Add to Cart */}
             <button
               onClick={handleAddToCart}
-              className="flex-1 min-w-0 px-4 sm:px-6 py-3 rounded-lg font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-all hover:opacity-90 disabled:opacity-40"
+              className="flex-1 min-w-0 px-3 sm:px-6 py-3 rounded-lg font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-all hover:opacity-90 disabled:opacity-40"
               style={{ background: "var(--red)", color: "white" }}
             >
-              <ShoppingCart className="w-5 h-5 shrink-0" />
+              <ShoppingCart className="hidden min-[360px]:block w-5 h-5 shrink-0" />
               <span className="truncate"><span className="sm:hidden">Add</span><span className="hidden sm:inline">Add to Cart</span> • {formatNaira(totalPrice)}</span>
             </button>
           </div>

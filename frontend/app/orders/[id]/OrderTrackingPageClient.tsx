@@ -91,7 +91,7 @@ export default function OrderTrackingPage() {
           {/* Back Button */}
           <button
             onClick={() => router.back()}
-            className="flex items-center gap-2 mb-6 sm:mb-8 text-sm font-semibold transition-colors hover:opacity-70"
+            className="flex items-center gap-2 py-2 -mt-2 mb-4 sm:mb-6 text-sm font-semibold transition-colors hover:opacity-70"
             style={{ color: "var(--black)" }}
           >
             <ArrowLeft className="w-4 h-4" />
@@ -112,9 +112,9 @@ export default function OrderTrackingPage() {
           </div>
 
           {/* Content Grid */}
-          <div className="grid lg:grid-cols-3 gap-6 sm:gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
             {/* Left Column - Order Status & Details */}
-            <div className="lg:col-span-2 space-y-6 sm:space-y-8">
+            <div className="lg:col-span-2 min-w-0 space-y-6 sm:space-y-8">
               <OrderStatus status={orderData.status} />
               <OrderDetails
                 orderId={orderData.orderId}
@@ -124,11 +124,12 @@ export default function OrderTrackingPage() {
             </div>
 
             {/* Right Column - Order Summary */}
-            <div className="space-y-6 sm:space-y-8">
+            <div className="min-w-0 space-y-6 sm:space-y-8">
               <OrderSummary
                 deliveryAddress={orderData.deliveryAddress}
                 paymentMethod={orderData.paymentMethod}
                 pricing={orderData.pricing}
+                promoCode={orderData.promoCode}
               />
 
               {/* Contact Support */}

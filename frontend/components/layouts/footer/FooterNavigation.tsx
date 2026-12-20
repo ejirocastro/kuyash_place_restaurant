@@ -17,12 +17,12 @@ export default function FooterNavigation() {
       <p className="text-xs font-bold uppercase tracking-[0.18em] mb-5 text-red-light">
         Quick Links
       </p>
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col -my-1.5">
         {QUICK_LINKS.map((link) => (
           <li key={link.label}>
             <Link
               href={link.href}
-              className={`text-sm transition-colors duration-200 hover:text-white font-medium ${
+              className={`inline-block py-1.5 text-sm transition-colors duration-200 hover:text-white font-medium ${
                 link.highlight ? "text-red-light" : "text-white/55"
               }`}
             >

@@ -20,18 +20,18 @@ export default function FooterHours() {
           <span className="text-white">10:00 – 20:00</span>
         </li>
       </ul>
-      <ul className="mt-6 flex flex-col gap-1 text-sm text-white/55">
+      <ul className="mt-5 lg:mt-5.5 flex flex-col text-sm text-white/55">
         {BUSINESS.phones.map((phone) => (
           <li key={phone.e164}>
-            <a href={`tel:${phone.e164}`} className="hover:text-white transition-colors">📞 {phone.display}</a>
+            <a href={`tel:${phone.e164}`} className="inline-block py-1 lg:py-0.5 hover:text-white transition-colors">📞 {phone.display}</a>
           </li>
         ))}
         <li>
-          <a href={`mailto:${BUSINESS.email}`} className="hover:text-white transition-colors break-all">✉️ {BUSINESS.email}</a>
+          <a href={`mailto:${BUSINESS.email}`} className="inline-block py-1 lg:py-0.5 hover:text-white transition-colors break-words">✉️ {BUSINESS.email.split("@")[0]}<wbr />@{BUSINESS.email.split("@")[1]}</a>
         </li>
         {BUSINESS.instagram.map((profile) => (
           <li key={profile.handle}>
-            <a href={profile.url} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
+            <a href={profile.url} target="_blank" rel="noopener noreferrer" className="inline-block py-1 lg:py-0.5 hover:text-white transition-colors">
               📷 {profile.handle}
             </a>
           </li>
