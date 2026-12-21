@@ -31,9 +31,10 @@ export default function CheckoutPage() {
   // Set once an order is placed, so emptying the cart doesn't trigger the empty-cart redirect
   const orderPlaced = useRef(false);
 
-  // Redirect to cart if no items
+  // Redirect to cart if no items. Checks the live store because `items` is still empty
+  // while the page hydrates, which would bounce customers who refresh checkout
   useEffect(() => {
-    if (items.length === 0 && !orderPlaced.current) {
+    if (useCartStore.getState().items.length === 0 && !orderPlaced.current) {
       router.push("/cart");
     }
   }, [items, router]);

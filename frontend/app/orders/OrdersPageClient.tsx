@@ -18,11 +18,9 @@ const STATUS_CONFIG = {
 
 export default function OrdersPage() {
   const router = useRouter();
-  const { getAllOrders } = useOrderHistoryStore();
+  const { orders } = useOrderHistoryStore();
   const { addItem, clearCart } = useCartStore();
   const [reordering, setReordering] = useState<string | null>(null);
-
-  const orders = getAllOrders();
 
   const handleReorder = (orderId: string) => {
     const order = orders.find((o) => o.orderId === orderId);

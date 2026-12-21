@@ -19,7 +19,9 @@ interface MenuGridProps {
 
 export default function MenuGrid({ items, viewMode, selectedItems, onSelectItem }: MenuGridProps) {
   const { addItem } = useCartStore();
-  const { addItem: addToWishlist, removeItem: removeFromWishlist, isInWishlist } = useWishlistStore();
+  const { addItem: addToWishlist, removeItem: removeFromWishlist, items: wishlistItems } = useWishlistStore();
+  // Read from `items`, not the store's isInWishlist getter, so hydration matches the server HTML
+  const isInWishlist = (id: string) => wishlistItems.some((i) => i.id === id);
   const [addedItems, setAddedItems] = useState<Set<string>>(new Set());
   const [detailItem, setDetailItem] = useState<MenuItem | null>(null);
 

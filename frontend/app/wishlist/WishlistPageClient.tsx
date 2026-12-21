@@ -9,7 +9,7 @@ import Link from "next/link";
 import DishImage from "@/components/ui/DishImage";
 
 export default function WishlistPage() {
-  const { items, removeItem, clearWishlist, getTotalItems } = useWishlistStore();
+  const { items, removeItem, clearWishlist } = useWishlistStore();
   const { addItem: addToCart } = useCartStore();
   const [addedItems, setAddedItems] = useState<Set<string>>(new Set());
 
@@ -46,7 +46,7 @@ export default function WishlistPage() {
                 My Wishlist
               </h1>
               <p className="text-sm sm:text-base" style={{ color: "var(--text-muted)" }}>
-                {getTotalItems()} {getTotalItems() === 1 ? "item" : "items"} saved for later
+                {items.length} {items.length === 1 ? "item" : "items"} saved for later
               </p>
             </div>
             {items.length > 0 && (

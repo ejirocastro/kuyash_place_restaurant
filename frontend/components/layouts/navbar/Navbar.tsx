@@ -27,10 +27,10 @@ export default function Navbar() {
     setAuthRequested(true);
     setShowAuthModal(true);
   };
-  const { getTotalItems } = useCartStore();
-  const { getTotalItems: getWishlistCount } = useWishlistStore();
-  const cartCount = getTotalItems();
-  const wishlistCount = getWishlistCount();
+  // Count from `items`, not the store's getters: getters read localStorage data during
+  // hydration, which doesn't match the server-rendered HTML
+  const cartCount = useCartStore((s) => s.items.reduce((total, item) => total + item.quantity, 0));
+  const wishlistCount = useWishlistStore((s) => s.items.length);
   const pathname = usePathname();
 
   // Only pages with a full-bleed dark hero get a transparent navbar at the top;
