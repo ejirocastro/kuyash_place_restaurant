@@ -4,3 +4,4 @@ export { default as MenuCategoriesScroll } from "./MenuCategoriesScroll";
 export { default as MenuGrid } from "./MenuGrid";
 export { default as MenuViewToggle } from "./MenuViewToggle";
 export { default as QuickAddBar } from "./QuickAddBar";
+export { default as MenuFiltersModal } from "./MenuFiltersModal";

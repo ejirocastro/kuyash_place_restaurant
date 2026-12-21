@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import {
   MenuHero,
   MenuFiltersBar,
@@ -8,7 +8,9 @@ import {
   MenuGrid,
   MenuViewToggle,
   QuickAddBar,
+  MenuFiltersModal,
 } from "@/components/features/menu/advanced";
+import { PRICE_RANGES, inPriceRange, type PriceRangeId } from "@/components/features/menu/advanced/MenuFiltersModal";
 import { MENU_CATEGORIES, MENU_ITEMS, menuItemId, menuItemPrice } from "@/lib/data/menu";
 import type { MenuItem } from "@/lib/types";
 
@@ -18,8 +20,7 @@ export type SortOption = "popular" | "price-low" | "price-high" | "rating" | "ne
 export interface MenuFilters {
   search: string;
   category: string;
-  dietary: string[];
-  rating: number;
+  priceRange: PriceRangeId;
   sortBy: SortOption;
 }
 
@@ -28,8 +29,7 @@ export default function MenuPage() {
   const [filters, setFilters] = useState<MenuFilters>({
     search: "",
     category: "all",
-    dietary: [],
-    rating: 0,
+    priceRange: "any",
     sortBy: "popular",
   });
   const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set());
@@ -49,8 +49,8 @@ export default function MenuPage() {
     return items;
   }, []);
 
-  // Filter and sort items
-  const filteredItems = useMemo(() => {
+  // Items matching every filter except price (used for the price option counts)
+  const itemsBeforePrice = useMemo(() => {
     let items = allItems;
 
     // Search filter
@@ -68,15 +68,24 @@ export default function MenuPage() {
       items = items.filter(item => item.category === filters.category);
     }
 
-    // Rating filter
-    if (filters.rating > 0) {
-      // Mock: all items have 5.0 rating for now
-      items = items.filter(() => 5.0 >= filters.rating);
-    }
+    return items;
+  }, [allItems, filters.search, filters.category]);
 
-    // Dietary filters
-    if (filters.dietary.length > 0) {
-      // Mock: would filter based on item dietary properties
+  const priceRangeCounts = useMemo(() => {
+    const counts = {} as Record<PriceRangeId, number>;
+    PRICE_RANGES.forEach(range => {
+      counts[range.id] = itemsBeforePrice.filter(item => inPriceRange(menuItemPrice(item), range.id)).length;
+    });
+    return counts;
+  }, [itemsBeforePrice]);
+
+  // Filter and sort items
+  const filteredItems = useMemo(() => {
+    let items = itemsBeforePrice;
+
+    // Price filter
+    if (filters.priceRange !== "any") {
+      items = items.filter(item => inPriceRange(menuItemPrice(item), filters.priceRange));
     }
 
     // Sort items
@@ -96,7 +105,7 @@ export default function MenuPage() {
     });
 
     return items;
-  }, [allItems, filters]);
+  }, [itemsBeforePrice, filters.priceRange, filters.sortBy]);
 
   const handleSelectItem = (itemId: string) => {
     const newSelected = new Set(selectedItems);
@@ -107,6 +116,8 @@ export default function MenuPage() {
     }
     setSelectedItems(newSelected);
   };
+
+  const closeFiltersModal = useCallback(() => setShowFiltersModal(false), []);
 
   const handleClearSelection = () => {
     setSelectedItems(new Set());
@@ -158,11 +169,14 @@ export default function MenuPage() {
           )}
 
           {/* Advanced Filters Modal */}
-          {showFiltersModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50">
-              {/* Modal content will be in separate component */}
-            </div>
-          )}
+          <MenuFiltersModal
+            isOpen={showFiltersModal}
+            onClose={closeFiltersModal}
+            priceRange={filters.priceRange}
+            onPriceRangeChange={(priceRange) => setFilters(current => ({ ...current, priceRange }))}
+            priceRangeCounts={priceRangeCounts}
+            resultsCount={filteredItems.length}
+          />
         </div>
       </main>
     </div>

@@ -28,9 +28,7 @@ export default function MenuFiltersBar({
   onShowFilters,
   resultsCount,
 }: MenuFiltersBarProps) {
-  const activeFiltersCount =
-    filters.dietary.length +
-    (filters.rating > 0 ? 1 : 0);
+  const activeFiltersCount = filters.priceRange !== "any" ? 1 : 0;
 
   return (
     <div className="sm:sticky sm:top-24 z-20 bg-white rounded-xl border p-3 sm:p-4 mb-6 shadow-sm" style={{ borderColor: "var(--gray-mid)" }}>
