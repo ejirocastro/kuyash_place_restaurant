@@ -21,7 +21,8 @@ export class OrderService {
     private readonly now: () => Date = () => new Date()
   ) {}
 
-  async place(input: PlaceOrderInput): Promise<Order> {
+  /** `customerId` links the order to the signed-in account; null for guests */
+  async place(input: PlaceOrderInput, customerId: string | null = null): Promise<Order> {
     const tableNumber = input.type === "dine_in" ? this.tables.tableFor(input.tableCode) : null;
     if (input.type === "dine_in" && tableNumber === null) {
       throw new ValidationError("We couldn't recognise your table. Please scan the code on the table again.");
@@ -41,6 +42,7 @@ export class OrderService {
     return this.orders.create({
       id: newPublicId(ID_PREFIX.order),
       clientKey: input.clientKey,
+      customerId,
       type: input.type,
       tableNumber,
       status: "confirmed",
@@ -70,6 +72,15 @@ export class OrderService {
     const order = await this.orders.update(normalizeId(id), change, this.now());
     if (!order) throw new NotFoundError("We couldn't find that order.");
     return order;
+  }
+
+  listForCustomer(customerId: string): Promise<Order[]> {
+    return this.orders.listForCustomer(customerId, 100);
+  }
+
+  /** Links orders placed as a guest on this device to the account that just signed in */
+  claimForCustomer(ids: string[], customerId: string): Promise<void> {
+    return this.orders.assignToCustomer([...new Set(ids.map(normalizeId))], customerId);
   }
 
   markPaid(id: string): Promise<Order> {

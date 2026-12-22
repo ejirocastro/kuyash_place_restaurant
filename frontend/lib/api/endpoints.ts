@@ -14,6 +14,25 @@ export const endpoints = {
 
   enquiries: `${BASE}/enquiries`,
 
+  auth: {
+    register: `${BASE}/auth/register`,
+    /** GET: who's signed in · POST: sign in · DELETE: sign out */
+    session: `${BASE}/auth/session`,
+    passwordReset: `${BASE}/auth/password-reset`,
+    passwordResetConfirm: `${BASE}/auth/password-reset/confirm`,
+  },
+
+  account: {
+    profile: `${BASE}/account`,
+    password: `${BASE}/account/password`,
+    sessions: `${BASE}/account/sessions`,
+    addresses: `${BASE}/account/addresses`,
+    address: (addressId: string) => `${BASE}/account/addresses/${id(addressId)}`,
+    preferences: `${BASE}/account/preferences`,
+    orders: `${BASE}/account/orders`,
+    claimOrders: `${BASE}/account/orders/claim`,
+  },
+
   staff: {
     session: `${BASE}/staff/session`,
     list: (name: StaffListName, archive = false) => `${BASE}/staff/${name}${archive ? "?scope=archive" : ""}`,

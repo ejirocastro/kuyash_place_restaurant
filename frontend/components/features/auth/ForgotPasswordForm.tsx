@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { ArrowLeft, CheckCircle2, Send } from "lucide-react";
 import InputField from "./InputField";
+import { api, endpoints, errorMessage } from "@/lib/api";
 
 interface ForgotPasswordFormProps {
   onSuccess: () => void;
@@ -17,17 +18,20 @@ export default function ForgotPasswordForm({ onSuccess, onBackToLogin }: ForgotP
   const [isLoading, setIsLoading] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isLoading) return;
     if (!email.trim()) return setError("Email is required");
     if (!EMAIL_RE.test(email)) return setError("Enter a valid email address");
 
     setIsLoading(true);
-    // TODO: replace with the real password-reset API call
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      await api(endpoints.auth.passwordReset, { body: { email: email.trim() } });
       setEmailSent(true);
-    }, 1000);
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+    setIsLoading(false);
   };
 
   if (emailSent) {
@@ -40,7 +44,8 @@ export default function ForgotPasswordForm({ onSuccess, onBackToLogin }: ForgotP
           Check your email
         </h3>
         <p className="mt-1 mb-6 text-sm text-text-muted">
-          We&apos;ve sent a reset link to <strong className="text-black">{email}</strong>. It expires in 1 hour.
+          If <strong className="text-black">{email}</strong> has an account, we&apos;ve sent it a link to choose a new
+          password. The link expires in 1 hour. Check your spam folder if it doesn&apos;t arrive in a few minutes.
         </p>
         <button
           type="button"

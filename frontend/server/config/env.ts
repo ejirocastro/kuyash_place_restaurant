@@ -23,6 +23,8 @@ export interface AppConfig {
   staffPassword: string | null;
   paystack: { secretKey: string; apiUrl: string } | null;
   bankAccount: BankAccount | null;
+  /** Resend, for password reset emails. Null until both the key and the sender are set. */
+  email: { apiKey: string; apiUrl: string; from: string } | null;
 }
 
 const MIN_SECRET_LENGTH = 32;
@@ -37,6 +39,8 @@ export function config(): AppConfig {
   const bankName = value("BANK_NAME");
   const accountNumber = value("BANK_ACCOUNT_NUMBER");
   const accountName = value("BANK_ACCOUNT_NAME");
+  const resendKey = value("RESEND_API_KEY");
+  const emailFrom = value("EMAIL_FROM");
 
   return {
     isProduction: process.env.NODE_ENV === "production",
@@ -48,5 +52,9 @@ export function config(): AppConfig {
       ? { secretKey: paystackKey, apiUrl: value("PAYSTACK_API_URL") ?? "https://api.paystack.co" }
       : null,
     bankAccount: bankName && accountNumber && accountName ? { bankName, accountNumber, accountName } : null,
+    email:
+      resendKey && emailFrom
+        ? { apiKey: resendKey, apiUrl: value("RESEND_API_URL") ?? "https://api.resend.com", from: emailFrom }
+        : null,
   };
 }

@@ -7,6 +7,10 @@ export interface OrderRepository {
   findById(id: string): Promise<Order | null>;
   /** Open orders oldest first (the kitchen's queue); archived ones newest first */
   list(scope: ListScope, limit: number): Promise<Order[]>;
+  /** A customer's orders, newest first */
+  listForCustomer(customerId: string, limit: number): Promise<Order[]>;
+  /** Links guest orders to a customer. Orders already linked to an account are left alone. */
+  assignToCustomer(ids: string[], customerId: string): Promise<void>;
   /** Applies the change and records when each new status was reached; null if there's no such order */
   update(id: string, change: OrderChange, at: Date): Promise<Order | null>;
 }

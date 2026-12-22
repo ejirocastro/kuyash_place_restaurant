@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Heart, User } from "lucide-react";
+import { useAccount, useAccountStore } from "@/lib/store/accountStore";
 import { IMAGES } from "@/lib/assets/images";
 import { useCartStore } from "@/lib/store/cartStore";
 import { useWishlistStore } from "@/lib/store/wishlistStore";
@@ -32,6 +33,8 @@ export default function Navbar() {
   const cartCount = useCartStore((s) => s.items.reduce((total, item) => total + item.quantity, 0));
   const wishlistCount = useWishlistStore((s) => s.items.length);
   const pathname = usePathname();
+  const { customer, ready } = useAccount();
+  const signOut = useAccountStore((s) => s.signOut);
 
   // Only pages with a full-bleed dark hero get a transparent navbar at the top;
   // every other page gets the solid dark bar so the white links stay readable
@@ -99,19 +102,32 @@ export default function Navbar() {
             </span>
           )}
         </Link>
-        <button
-          onClick={() => openAuth("login")}
-          className="relative w-9 h-9 xl:w-10 xl:h-10 rounded-full flex items-center justify-center border-[1.5px] border-white/25 text-white transition-all duration-200 hover:scale-105"
-          aria-label="Account"
-        >
-          <User className="w-4 h-4 xl:w-5 xl:h-5" />
-        </button>
-        <button
-          onClick={() => openAuth("register")}
-          className="px-4 xl:px-6 py-2 xl:py-2.5 rounded-full text-xs xl:text-sm font-bold text-white bg-red transition-all duration-200 hover:opacity-90 hover:scale-105 active:scale-95 whitespace-nowrap"
-        >
-          Sign Up
-        </button>
+        {customer ? (
+          <Link
+            href="/account"
+            className="relative w-9 h-9 xl:w-10 xl:h-10 rounded-full flex items-center justify-center text-sm font-bold text-white bg-red transition-all duration-200 hover:scale-105"
+            aria-label={`My account (${customer.name})`}
+            title={customer.name}
+          >
+            {customer.name.trim().charAt(0).toUpperCase() || <User className="w-4 h-4 xl:w-5 xl:h-5" />}
+          </Link>
+        ) : (
+          <button
+            onClick={() => openAuth("login")}
+            className="relative w-9 h-9 xl:w-10 xl:h-10 rounded-full flex items-center justify-center border-[1.5px] border-white/25 text-white transition-all duration-200 hover:scale-105"
+            aria-label="Sign in"
+          >
+            <User className="w-4 h-4 xl:w-5 xl:h-5" />
+          </button>
+        )}
+        {ready && !customer && (
+          <button
+            onClick={() => openAuth("register")}
+            className="px-4 xl:px-6 py-2 xl:py-2.5 rounded-full text-xs xl:text-sm font-bold text-white bg-red transition-all duration-200 hover:opacity-90 hover:scale-105 active:scale-95 whitespace-nowrap"
+          >
+            Sign Up
+          </button>
+        )}
       </div>
 
       {/* ── Mobile actions: cart stays one tap away, then the menu toggle ── */}
@@ -155,6 +171,11 @@ export default function Navbar() {
         isOpen={mobileOpen}
         onClose={() => setMobileOpen(false)}
         wishlistCount={wishlistCount}
+        customerName={customer?.name ?? null}
+        onSignOut={() => {
+          setMobileOpen(false);
+          void signOut();
+        }}
         onSignIn={() => {
           setMobileOpen(false);
           openAuth("login");

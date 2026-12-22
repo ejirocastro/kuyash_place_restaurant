@@ -2,6 +2,7 @@ import "server-only";
 import { TooManyRequestsError } from "@/server/core/errors";
 import { services } from "@/server/container";
 import type { RateLimitRule } from "@/server/infrastructure/rate-limit/rate-limiter";
+import { requireCustomer, type CurrentCustomer } from "@/server/modules/accounts/customer-session";
 import { requireStaffSession } from "@/server/modules/staff/staff-session";
 import { callerAddress } from "./request";
 import { errorResponse } from "./responses";
@@ -39,4 +40,12 @@ export function route<P extends Params = Params>(
       return errorResponse(err);
     }
   };
+}
+
+/** A route for signed-in customers: the handler also receives the customer and their session token */
+export function customerRoute<P extends Params = Params>(
+  policy: Omit<RoutePolicy, "access">,
+  handler: (input: RouteInput<P> & CurrentCustomer) => Promise<Response>
+) {
+  return route<P>({ ...policy, access: "public" }, async (input) => handler({ ...input, ...(await requireCustomer()) }));
 }

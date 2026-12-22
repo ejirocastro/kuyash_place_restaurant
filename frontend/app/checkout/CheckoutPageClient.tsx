@@ -7,6 +7,8 @@ import { useOrderHistoryStore, type HistoricalOrder } from "@/lib/store/orderHis
 import { useTableStore } from "@/lib/store/tableStore";
 import { api, endpoints, errorMessage } from "@/lib/api";
 import { usePromoStore } from "@/lib/store/promoStore";
+import { useAccount } from "@/lib/store/accountStore";
+import { fromSavedAddress } from "@/components/features/checkout/DeliveryStep";
 import {
   CheckoutProgress,
   DeliveryStep,
@@ -30,6 +32,16 @@ export default function CheckoutPage({ paymentMethods }: { paymentMethods: Payme
   const [currentStep, setCurrentStep] = useState(1);
   const [deliveryData, setDeliveryData] = useState<DeliveryData | null>(null);
   const [paymentData, setPaymentData] = useState<PaymentData | null>(null);
+  const { customer } = useAccount();
+  // Signed-in customers start from their default address, or at least their name and phone
+  const defaultAddress = customer?.addresses.find((a) => a.isDefault);
+  const startingDetails: DeliveryData | null =
+    deliveryData ??
+    (customer
+      ? defaultAddress
+        ? fromSavedAddress(defaultAddress)
+        : { fullName: customer.name, phone: customer.phone, address: "", city: "", state: "", zipCode: "", deliveryNotes: "" }
+      : null);
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState("");
   // The same key is sent on every retry, so a double tap or lost reply can't place two orders
@@ -60,7 +72,7 @@ export default function CheckoutPage({ paymentMethods }: { paymentMethods: Payme
     setPlacing(true);
     setError("");
     try {
-      const { deliveryNotes, ...contact } = deliveryData;
+      const { deliveryNotes, saveToAccount, ...contact } = deliveryData;
       const { order } = await api<{ order: HistoricalOrder }>(endpoints.orders, {
         body: {
           clientKey,
@@ -74,6 +86,18 @@ export default function CheckoutPage({ paymentMethods }: { paymentMethods: Payme
       });
       orderPlaced.current = true;
       addOrder(order);
+      if (saveToAccount && customer) {
+        // A failure here shouldn't stop the order; the address can be saved from the account page
+        await api(endpoints.account.addresses, {
+          body: {
+            type: "home",
+            label: customer.addresses.length ? `Address ${customer.addresses.length + 1}` : "Home",
+            ...contact,
+            notes: deliveryNotes ?? "",
+            isDefault: customer.addresses.length === 0,
+          },
+        }).catch(() => {});
+      }
       clearCart();
       removePromo();
       if (order.paymentMethod === "card") {
@@ -124,14 +148,15 @@ export default function CheckoutPage({ paymentMethods }: { paymentMethods: Payme
 
           {/* Step Content */}
           {currentStep === 1 && (table
-            ? <DineInStep tableNumber={table.number} initial={deliveryData} onNext={handleDeliveryNext} />
-            : <DeliveryStep initial={deliveryData} onNext={handleDeliveryNext} />)}
+            // Keyed by account so the form fills in once the signed-in customer has loaded
+            ? <DineInStep key={customer?.id ?? "guest"} tableNumber={table.number} initial={startingDetails} onNext={handleDeliveryNext} />
+            : <DeliveryStep key={customer?.id ?? "guest"} initial={startingDetails} account={customer} onNext={handleDeliveryNext} />)}
 
           {currentStep === 2 && (
             <PaymentStep
               methods={paymentMethods}
               orderType={orderType}
-              initial={paymentData}
+              initial={paymentData ?? (customer ? { method: paymentMethods[0], email: customer.email } : null)}
               onNext={handlePaymentNext}
               onBack={() => setCurrentStep(1)}
             />

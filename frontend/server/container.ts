@@ -1,9 +1,19 @@
 import "server-only";
 import { config } from "@/server/config/env";
 import { database } from "@/server/infrastructure/database/mongo-client";
+import { ConsoleEmailSender, DisabledEmailSender, ResendEmailSender } from "@/server/infrastructure/email/resend-email-sender";
 import { PaystackGateway } from "@/server/infrastructure/payments/paystack-gateway";
 import { MongoRateLimiter } from "@/server/infrastructure/rate-limit/mongo-rate-limiter";
 import { HmacSigner } from "@/server/infrastructure/security/hmac-signer";
+import { ScryptPasswordHasher } from "@/server/infrastructure/security/scrypt-password-hasher";
+import { AuthenticationService } from "@/server/modules/accounts/authentication.service";
+import { CustomerService } from "@/server/modules/accounts/customer.service";
+import {
+  MongoCustomerRepository,
+  MongoPasswordResetRepository,
+  MongoSessionRepository,
+} from "@/server/modules/accounts/mongo-account.repositories";
+import { PasswordResetService } from "@/server/modules/accounts/password-reset.service";
 import { StaticMenuCatalog } from "@/server/modules/catalog/static-menu-catalog";
 import { MongoEnquiryRepository } from "@/server/modules/enquiries/mongo-enquiry.repository";
 import { EnquiryService } from "@/server/modules/enquiries/enquiry.service";
@@ -29,6 +39,16 @@ function build() {
   const tables = new TableCodeService(signer);
   const paymentOptions = new PaymentOptions(settings.paystack !== null, settings.bankAccount);
 
+  const rateLimiter = new MongoRateLimiter(database);
+  const emails = settings.email
+    ? new ResendEmailSender(settings.email)
+    : settings.isProduction
+      ? new DisabledEmailSender()
+      : new ConsoleEmailSender();
+
+  const customers = new MongoCustomerRepository(database);
+  const auth = new AuthenticationService(customers, new MongoSessionRepository(database), new ScryptPasswordHasher(), rateLimiter, emails);
+
   const orders = new OrderService(new MongoOrderRepository(database), new StaticMenuCatalog(), tables, paymentOptions);
 
   return {
@@ -39,7 +59,10 @@ function build() {
     enquiries: new EnquiryService(new MongoEnquiryRepository(database)),
     tables,
     staffAuth: new StaffAuthService(signer, settings.staffPassword),
-    rateLimiter: new MongoRateLimiter(database),
+    auth,
+    passwordResets: new PasswordResetService(customers, new MongoPasswordResetRepository(database), auth, emails, rateLimiter),
+    customers: new CustomerService(customers, auth),
+    rateLimiter,
     health: new HealthService(database),
   };
 }

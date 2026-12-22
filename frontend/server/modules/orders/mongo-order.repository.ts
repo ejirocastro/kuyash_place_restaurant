@@ -7,13 +7,15 @@ import type { OrderRepository } from "./order.repository";
 type OrderDocument = Omit<Order, "id"> & { _id: string };
 
 const toDocument = ({ id, ...rest }: Order): OrderDocument => ({ _id: id, ...rest });
-const toOrder = ({ _id, ...rest }: OrderDocument): Order => ({ id: _id, ...rest });
+// Orders from before accounts existed have no customerId
+const toOrder = ({ _id, customerId, ...rest }: OrderDocument): Order => ({ id: _id, customerId: customerId ?? null, ...rest });
 
 export class MongoOrderRepository extends MongoRepository<OrderDocument> implements OrderRepository {
   protected readonly collectionName = "orders";
   protected readonly indexes: IndexDescription[] = [
     { key: { clientKey: 1 }, name: "unique_client_key", unique: true },
     { key: { status: 1, createdAt: 1 }, name: "status_created" },
+    { key: { customerId: 1, createdAt: -1 }, name: "customer_created", partialFilterExpression: { customerId: { $type: "string" } } },
   ];
 
   async create(order: Order): Promise<Order> {
@@ -42,6 +44,17 @@ export class MongoOrderRepository extends MongoRepository<OrderDocument> impleme
       .limit(limit)
       .toArray();
     return documents.map(toOrder);
+  }
+
+  async listForCustomer(customerId: string, limit: number): Promise<Order[]> {
+    const documents = await (await this.collection()).find({ customerId }).sort({ createdAt: -1 }).limit(limit).toArray();
+    return documents.map(toOrder);
+  }
+
+  async assignToCustomer(ids: string[], customerId: string): Promise<void> {
+    if (!ids.length) return;
+    // `customerId: null` also matches orders saved before the field existed
+    await (await this.collection()).updateMany({ _id: { $in: ids }, customerId: null }, { $set: { customerId } });
   }
 
   async update(id: string, change: OrderChange, at: Date): Promise<Order | null> {

@@ -28,6 +28,11 @@ export class NotFoundError extends AppError {
   readonly code = "NOT_FOUND";
 }
 
+export class ConflictError extends AppError {
+  readonly status = 409;
+  readonly code = "CONFLICT";
+}
+
 export class PayloadTooLargeError extends AppError {
   readonly status = 413;
   readonly code = "PAYLOAD_TOO_LARGE";

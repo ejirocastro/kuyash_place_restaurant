@@ -1,11 +1,17 @@
 "use client";
 
-import { useOrderHistoryStore } from "@/lib/store/orderHistoryStore";
+import type { HistoricalOrder } from "@/lib/store/orderHistoryStore";
+import { Notice } from "./ui";
 import { Package, Clock, CheckCircle, Eye } from "lucide-react";
 import { useRouter } from "next/navigation";
 
-export default function OrderHistorySection() {
-  const { orders } = useOrderHistoryStore();
+interface OrderHistorySectionProps {
+  /** Null while loading */
+  orders: HistoricalOrder[] | null;
+  error: string;
+}
+
+export default function OrderHistorySection({ orders, error }: OrderHistorySectionProps) {
   const router = useRouter();
 
   const statusConfig = {
@@ -16,13 +22,23 @@ export default function OrderHistorySection() {
     cancelled: { icon: Clock, label: "Cancelled", color: "#6b7280" },
   };
 
+  if (error) return <Notice tone="error">{error}</Notice>;
+
+  if (!orders) {
+    return (
+      <div className="bg-white rounded-xl border p-12 text-center text-sm" style={{ borderColor: "var(--gray-mid)", color: "var(--text-muted)" }} aria-busy="true">
+        Loading your orders…
+      </div>
+    );
+  }
+
   if (orders.length === 0) {
     return (
       <div className="bg-white rounded-xl border p-12 text-center" style={{ borderColor: "var(--gray-mid)" }}>
         <Package className="w-16 h-16 mx-auto mb-4" style={{ color: "var(--text-muted)" }} />
         <h3 className="font-black text-xl mb-2" style={{ color: "var(--black)" }}>No Orders Yet</h3>
         <p className="text-sm mb-6" style={{ color: "var(--text-muted)" }}>
-          Start ordering to see your order history here
+          Orders you place while signed in show here, on any device
         </p>
         <button
           onClick={() => router.push("/menu")}
@@ -49,7 +65,7 @@ export default function OrderHistorySection() {
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
               <div>
-                <h3 className="font-black text-lg mb-1" style={{ color: "var(--black)" }}>
+                <h3 className="font-black text-lg mb-1 break-all" style={{ color: "var(--black)" }}>
                   Order #{order.orderId}
                 </h3>
                 <p className="text-sm" style={{ color: "var(--text-muted)" }}>
@@ -58,6 +74,7 @@ export default function OrderHistorySection() {
                     day: "numeric",
                     year: "numeric",
                   })}
+                  {order.tableNumber ? ` · Table ${order.tableNumber}` : ""}
                 </p>
               </div>
               <div className="flex items-center gap-3">
@@ -70,6 +87,7 @@ export default function OrderHistorySection() {
                 </div>
                 <button
                   onClick={() => router.push(`/orders/${order.orderId}`)}
+                  aria-label={`View order ${order.orderId}`}
                   className="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:bg-gray-100"
                   style={{ border: "1px solid var(--gray-mid)" }}
                 >

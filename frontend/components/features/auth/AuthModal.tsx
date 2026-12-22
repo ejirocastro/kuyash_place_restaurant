@@ -6,6 +6,10 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, CheckCircle2, ChefHat, Eye, EyeOff, X } from "lucide-react";
 import InputField from "./InputField";
 import ForgotPasswordForm from "./ForgotPasswordForm";
+import type { CustomerProfile } from "@/lib/account";
+import { MIN_PASSWORD_LENGTH } from "@/lib/account";
+import { api, endpoints, errorMessage } from "@/lib/api";
+import { useAccountStore } from "@/lib/store/accountStore";
 
 export type AuthMode = "login" | "register";
 type View = AuthMode | "forgot";
@@ -13,7 +17,8 @@ type View = AuthMode | "forgot";
 interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess?: () => void;
+  /** Called with the signed-in customer; without it the modal just closes */
+  onSuccess?: (customer: CustomerProfile) => void;
   defaultMode?: AuthMode;
 }
 
@@ -36,7 +41,9 @@ function validate(mode: AuthMode, v: Values): Errors {
   if (!v.email.trim()) e.email = "Email is required";
   else if (!EMAIL_RE.test(v.email)) e.email = "Enter a valid email address";
   if (!v.password) e.password = "Password is required";
-  else if (v.password.length < 8) e.password = "Password must be at least 8 characters";
+  else if (mode === "register" && v.password.length < MIN_PASSWORD_LENGTH) {
+    e.password = `Use at least ${MIN_PASSWORD_LENGTH} characters`;
+  }
   if (mode === "register") {
     if (!v.confirm) e.confirm = "Please confirm your password";
     else if (v.confirm !== v.password) e.confirm = "Passwords don't match";
@@ -44,11 +51,12 @@ function validate(mode: AuthMode, v: Values): Errors {
   return e;
 }
 
-// TODO: replace with the real auth API call
-function authenticate(mode: AuthMode, values: Values): Promise<void> {
-  void mode;
-  void values;
-  return new Promise((resolve) => setTimeout(resolve, 1000));
+async function authenticate(mode: AuthMode, values: Values): Promise<CustomerProfile> {
+  const { customer } = await api<{ customer: CustomerProfile }>(
+    mode === "register" ? endpoints.auth.register : endpoints.auth.session,
+    { body: mode === "register" ? { name: values.name.trim(), email: values.email.trim(), password: values.password } : { email: values.email.trim(), password: values.password } }
+  );
+  return customer;
 }
 
 // false on the server and during hydration, true once mounted — portals need document.body
@@ -59,6 +67,7 @@ function useIsClient() {
 
 export default function AuthModal({ isOpen, onClose, onSuccess, defaultMode = "login" }: AuthModalProps) {
   const isClient = useIsClient();
+  const signedIn = useAccountStore((s) => s.signedIn);
 
   const [view, setView] = useState<View>(defaultMode);
   const [values, setValues] = useState<Values>(EMPTY);
@@ -142,11 +151,12 @@ export default function AuthModal({ isOpen, onClose, onSuccess, defaultMode = "l
 
     setLoading(true);
     try {
-      await authenticate(view, values);
+      const customer = await authenticate(view, values);
+      signedIn(customer);
       setSuccess(true);
-      successTimer.current = setTimeout(() => (onSuccess ?? onClose)(), 900);
+      successTimer.current = setTimeout(() => (onSuccess ? onSuccess(customer) : onClose()), 900);
     } catch (err) {
-      setGlobalError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setGlobalError(errorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -215,7 +225,9 @@ export default function AuthModal({ isOpen, onClose, onSuccess, defaultMode = "l
                   >
                     {isRegister ? "Account created!" : "Signed in!"}
                   </h2>
-                  <p className="mt-1.5 text-sm text-text-muted">Redirecting you now…</p>
+                  <p className="mt-1.5 text-sm text-text-muted">
+                    {isRegister ? "Welcome to Kuyash Place." : "Good to see you again."}
+                  </p>
                 </motion.div>
               ) : (
                 <motion.div key="content" exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
@@ -320,7 +332,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, defaultMode = "l
                                 type={showPassword ? "text" : "password"}
                                 label="Password"
                                 autoComplete={isRegister ? "new-password" : "current-password"}
-                                placeholder="At least 8 characters"
+                                placeholder={isRegister ? `At least ${MIN_PASSWORD_LENGTH} characters` : "Your password"}
                                 value={values.password}
                                 onChange={setField("password")}
                                 error={errors.password}

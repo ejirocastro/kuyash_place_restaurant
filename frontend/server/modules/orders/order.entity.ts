@@ -34,6 +34,8 @@ export interface Order {
   id: string;
   /** Sent by the browser so a repeated tap returns the first order instead of placing another */
   clientKey: string;
+  /** The account it was placed from, or null for a guest order */
+  customerId: string | null;
   type: OrderType;
   tableNumber: number | null;
   status: OrderStatus;

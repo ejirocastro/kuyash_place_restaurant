@@ -4,13 +4,16 @@ import { RATE_LIMITS } from "@/server/http/rate-limits";
 import { readJson, wantsArchive } from "@/server/http/request";
 import { created, ok } from "@/server/http/responses";
 import { route } from "@/server/http/route";
+import { currentCustomer } from "@/server/modules/accounts/customer-session";
 import { presentOrder } from "./order.presenter";
 import { placeOrderSchema, staffOrderChangeSchema } from "./order.schemas";
 
 export const orderController = {
   /** POST /api/v1/orders */
   place: route({ access: "public", rateLimit: RATE_LIMITS.placeOrder }, async ({ request }) => {
-    const order = await services().orders.place(await readJson(request, placeOrderSchema));
+    const input = await readJson(request, placeOrderSchema);
+    const signedIn = await currentCustomer();
+    const order = await services().orders.place(input, signedIn?.customer.id ?? null);
     return created({ order: presentOrder(order) });
   }),
 

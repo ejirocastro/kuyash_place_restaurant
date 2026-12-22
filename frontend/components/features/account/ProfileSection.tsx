@@ -1,164 +1,197 @@
 "use client";
 
-import { useState } from "react";
-import { User, Mail, Phone, Calendar, Save, Edit2 } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Edit2, KeyRound, LogOut, MonitorSmartphone, Save } from "lucide-react";
+import { MIN_PASSWORD_LENGTH, type CustomerProfile } from "@/lib/account";
+import { api, endpoints, errorMessage } from "@/lib/api";
+import { Button, Card, Field, Heading, Notice } from "./ui";
 
-export default function ProfileSection() {
+interface ProfileSectionProps {
+  customer: CustomerProfile;
+  onUpdated: (customer: CustomerProfile) => void;
+  onSignOut: () => void;
+}
+
+type Message = { tone: "success" | "error"; text: string } | null;
+
+const detailsOf = (c: CustomerProfile) => ({ name: c.name, email: c.email, phone: c.phone, birthday: c.birthday });
+
+export default function ProfileSection({ customer, onUpdated, onSignOut }: ProfileSectionProps) {
   const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState({
-    name: "John Doe",
-    email: "john@example.com",
-    phone: "+234 123 456 7890",
-    birthday: "1990-01-15",
-  });
+  const [form, setForm] = useState(() => detailsOf(customer));
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<Message>(null);
+  const emailChanged = form.email.trim().toLowerCase() !== customer.email;
 
-  const handleSave = () => {
+  const set = (field: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setForm((f) => ({ ...f, [field]: e.target.value }));
+
+  const cancel = () => {
+    setForm(detailsOf(customer));
+    setCurrentPassword("");
     setIsEditing(false);
-    alert("Profile updated successfully!");
+    setMessage(null);
+  };
+
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setMessage(null);
+    try {
+      const { customer: updated } = await api<{ customer: CustomerProfile }>(endpoints.account.profile, {
+        method: "PATCH",
+        body: { ...form, name: form.name.trim(), email: form.email.trim(), ...(emailChanged ? { currentPassword } : {}) },
+      });
+      onUpdated(updated);
+      setForm(detailsOf(updated));
+      setCurrentPassword("");
+      setIsEditing(false);
+      setMessage({ tone: "success", text: "Your details are saved." });
+    } catch (err) {
+      setMessage({ tone: "error", text: errorMessage(err) });
+    }
+    setSaving(false);
   };
 
   return (
     <div className="grid lg:grid-cols-3 gap-6">
-      {/* Profile Form */}
-      <div className="lg:col-span-2 bg-white rounded-xl border p-6" style={{ borderColor: "var(--gray-mid)" }}>
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="font-black text-2xl" style={{ fontFamily: "var(--font-playfair)", color: "var(--black)" }}>
-            Personal Information
-          </h2>
+      <Card className="lg:col-span-2">
+        <div className="flex items-center justify-between gap-3 mb-6">
+          <Heading>Personal Information</Heading>
           {!isEditing && (
-            <button
-              onClick={() => setIsEditing(true)}
-              className="px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2 transition-all hover:opacity-80"
-              style={{ background: "var(--gray-light)", color: "var(--black)" }}
-            >
-              <Edit2 className="w-4 h-4" />
-              Edit
-            </button>
+            <Button variant="secondary" onClick={() => { setIsEditing(true); setMessage(null); }} className="px-4 py-2">
+              <Edit2 className="w-4 h-4" /> Edit
+            </Button>
           )}
         </div>
 
-        <div className="space-y-4">
-          {/* Full Name */}
-          <div>
-            <label className="block text-sm font-bold mb-2" style={{ color: "var(--black)" }}>
-              <User className="w-4 h-4 inline mr-2" />
-              Full Name
-            </label>
-            <input
-              type="text"
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              disabled={!isEditing}
-              className="w-full px-4 py-3 rounded-lg border font-semibold disabled:bg-gray-50"
-              style={{ borderColor: "var(--gray-mid)" }}
-            />
-          </div>
-
-          {/* Email & Phone */}
+        <form onSubmit={save} className="space-y-4" noValidate>
+          {message && <Notice tone={message.tone}>{message.text}</Notice>}
+          <Field label="Full Name" name="name" autoComplete="name" value={form.name} onChange={set("name")} disabled={!isEditing} required />
           <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-bold mb-2" style={{ color: "var(--black)" }}>
-                <Mail className="w-4 h-4 inline mr-2" />
-                Email
-              </label>
-              <input
-                type="email"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                disabled={!isEditing}
-                className="w-full px-4 py-3 rounded-lg border font-semibold disabled:bg-gray-50"
-                style={{ borderColor: "var(--gray-mid)" }}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-bold mb-2" style={{ color: "var(--black)" }}>
-                <Phone className="w-4 h-4 inline mr-2" />
-                Phone
-              </label>
-              <input
-                type="tel"
-                value={formData.phone}
-                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                disabled={!isEditing}
-                className="w-full px-4 py-3 rounded-lg border font-semibold disabled:bg-gray-50"
-                style={{ borderColor: "var(--gray-mid)" }}
-              />
-            </div>
+            <Field label="Email" name="email" type="email" autoComplete="email" value={form.email} onChange={set("email")} disabled={!isEditing} required />
+            <Field label="Phone" name="phone" type="tel" autoComplete="tel" placeholder="0803 000 0000" value={form.phone} onChange={set("phone")} disabled={!isEditing} />
           </div>
-
-          {/* Birthday */}
-          <div>
-            <label className="block text-sm font-bold mb-2" style={{ color: "var(--black)" }}>
-              <Calendar className="w-4 h-4 inline mr-2" />
-              Birthday
-            </label>
-            <input
-              type="date"
-              value={formData.birthday}
-              onChange={(e) => setFormData({ ...formData, birthday: e.target.value })}
-              disabled={!isEditing}
-              className="w-full px-4 py-3 rounded-lg border font-semibold disabled:bg-gray-50"
-              style={{ borderColor: "var(--gray-mid)" }}
+          {isEditing && emailChanged && (
+            <Field
+              label="Current password"
+              name="current-password-email"
+              type="password"
+              autoComplete="current-password"
+              hint="Needed to change your email address, to keep your account safe."
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
             />
-          </div>
+          )}
+          <Field label="Birthday (optional)" name="birthday" type="date" value={form.birthday} onChange={set("birthday")} disabled={!isEditing} />
 
           {isEditing && (
-            <div className="flex gap-3 pt-4">
-              <button
-                onClick={() => setIsEditing(false)}
-                className="px-6 py-3 rounded-lg font-bold transition-all"
-                style={{ background: "var(--gray-light)", color: "var(--black)" }}
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSave}
-                className="flex-1 px-6 py-3 rounded-lg font-bold flex items-center justify-center gap-2 transition-all hover:opacity-90"
-                style={{ background: "var(--red)", color: "white" }}
-              >
-                <Save className="w-4 h-4" />
-                Save Changes
-              </button>
+            <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
+              <Button type="button" variant="secondary" onClick={cancel}>Cancel</Button>
+              <Button type="submit" disabled={saving} className="flex-1">
+                <Save className="w-4 h-4" /> {saving ? "Saving…" : "Save Changes"}
+              </Button>
             </div>
           )}
-        </div>
-      </div>
+        </form>
+      </Card>
 
-      {/* Quick Stats */}
       <div className="space-y-4">
-        <div className="bg-white rounded-xl border p-6" style={{ borderColor: "var(--gray-mid)" }}>
-          <h3 className="font-black text-lg mb-4" style={{ fontFamily: "var(--font-playfair)", color: "var(--black)" }}>
-            Account Status
-          </h3>
-          <div className="space-y-3">
-            <div className="flex justify-between items-center">
-              <span className="text-sm" style={{ color: "var(--text-muted)" }}>Loyalty Points</span>
-              <span className="font-black text-lg" style={{ color: "var(--red)" }}>1,250</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm" style={{ color: "var(--text-muted)" }}>Total Spent</span>
-              <span className="font-black text-lg" style={{ color: "var(--black)" }}>₦45,600</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm" style={{ color: "var(--text-muted)" }}>Member Tier</span>
-              <span className="px-3 py-1 rounded-full text-xs font-bold text-white" style={{ background: "#f59e0b" }}>
-                Gold
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl border p-6" style={{ borderColor: "var(--gray-mid)" }}>
-          <h3 className="font-black text-lg mb-4" style={{ fontFamily: "var(--font-playfair)", color: "var(--black)" }}>
-            Preferences
-          </h3>
-          <div className="space-y-2 text-sm" style={{ color: "var(--text-muted)" }}>
-            <p>✓ Email notifications enabled</p>
-            <p>✓ SMS alerts enabled</p>
-            <p>✓ Marketing emails subscribed</p>
-          </div>
-        </div>
+        <ChangePasswordCard />
+        <DevicesCard onSignOut={onSignOut} />
       </div>
     </div>
+  );
+}
+
+function ChangePasswordCard() {
+  const [open, setOpen] = useState(false);
+  const [values, setValues] = useState({ current: "", next: "", confirm: "" });
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<Message>(null);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (values.next.length < MIN_PASSWORD_LENGTH) {
+      return setMessage({ tone: "error", text: `Use at least ${MIN_PASSWORD_LENGTH} characters for your new password.` });
+    }
+    if (values.next !== values.confirm) return setMessage({ tone: "error", text: "The new passwords don't match." });
+    setSaving(true);
+    setMessage(null);
+    try {
+      await api(endpoints.account.password, { method: "PUT", body: { currentPassword: values.current, newPassword: values.next } });
+      setValues({ current: "", next: "", confirm: "" });
+      setOpen(false);
+      setMessage({ tone: "success", text: "Password changed. Your other devices were signed out." });
+    } catch (err) {
+      setMessage({ tone: "error", text: errorMessage(err) });
+    }
+    setSaving(false);
+  };
+
+  const set = (field: keyof typeof values) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setValues((v) => ({ ...v, [field]: e.target.value }));
+
+  return (
+    <Card>
+      <div className="flex items-center gap-2 mb-3">
+        <KeyRound className="w-5 h-5" style={{ color: "var(--red)" }} />
+        <Heading as="h3">Password</Heading>
+      </div>
+      {message && <div className="mb-3"><Notice tone={message.tone}>{message.text}</Notice></div>}
+      {open ? (
+        <form onSubmit={submit} className="space-y-3" noValidate>
+          <Field label="Current password" name="current-password" type="password" autoComplete="current-password" value={values.current} onChange={set("current")} />
+          <Field label="New password" name="new-password" type="password" autoComplete="new-password" hint={`At least ${MIN_PASSWORD_LENGTH} characters`} value={values.next} onChange={set("next")} />
+          <Field label="Confirm new password" name="confirm-password" type="password" autoComplete="new-password" value={values.confirm} onChange={set("confirm")} />
+          <div className="flex gap-2 pt-1">
+            <Button type="button" variant="secondary" onClick={() => { setOpen(false); setMessage(null); }}>Cancel</Button>
+            <Button type="submit" disabled={saving} className="flex-1">{saving ? "Saving…" : "Change password"}</Button>
+          </div>
+        </form>
+      ) : (
+        <Button variant="secondary" className="w-full" onClick={() => { setOpen(true); setMessage(null); }}>
+          Change password
+        </Button>
+      )}
+    </Card>
+  );
+}
+
+function DevicesCard({ onSignOut }: { onSignOut: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<Message>(null);
+
+  const signOutOthers = async () => {
+    setBusy(true);
+    try {
+      await api(endpoints.account.sessions, { method: "DELETE" });
+      setMessage({ tone: "success", text: "You're now signed out everywhere except here." });
+    } catch (err) {
+      setMessage({ tone: "error", text: errorMessage(err) });
+    }
+    setBusy(false);
+  };
+
+  return (
+    <Card>
+      <div className="flex items-center gap-2 mb-2">
+        <MonitorSmartphone className="w-5 h-5" style={{ color: "var(--red)" }} />
+        <Heading as="h3">Devices</Heading>
+      </div>
+      <p className="text-sm mb-4" style={{ color: "var(--text-muted)" }}>
+        Signed in on a phone or computer you no longer use? Sign it out from here.
+      </p>
+      {message && <div className="mb-3"><Notice tone={message.tone}>{message.text}</Notice></div>}
+      <div className="space-y-2">
+        <Button variant="secondary" className="w-full" disabled={busy} onClick={signOutOthers}>
+          {busy ? "Signing out…" : "Sign out of other devices"}
+        </Button>
+        <Button variant="danger" className="w-full" onClick={onSignOut}>
+          <LogOut className="w-4 h-4" /> Sign out
+        </Button>
+      </div>
+    </Card>
   );
 }

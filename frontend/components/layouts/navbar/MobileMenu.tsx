@@ -20,9 +20,12 @@ interface MobileMenuProps {
   wishlistCount: number;
   onSignIn: () => void;
   onSignUp: () => void;
+  /** Set when a customer is signed in */
+  customerName: string | null;
+  onSignOut: () => void;
 }
 
-export default function MobileMenu({ id, isOpen, onClose, wishlistCount, onSignIn, onSignUp }: MobileMenuProps) {
+export default function MobileMenu({ id, isOpen, onClose, wishlistCount, onSignIn, onSignUp, customerName, onSignOut }: MobileMenuProps) {
   const pathname = usePathname();
 
   // Account shortcuts: the desktop icon buttons are hidden on small screens
@@ -101,6 +104,14 @@ export default function MobileMenu({ id, isOpen, onClose, wishlistCount, onSignI
           </Link>
 
           {/* Account */}
+          {customerName ? (
+            <div className="mt-3 flex items-center justify-between gap-3 rounded-full bg-gray-light pl-5 pr-1.5 py-1.5">
+              <span className="text-sm font-semibold text-black truncate">Signed in as {customerName}</span>
+              <button type="button" onClick={onSignOut} className="shrink-0 px-4 py-2 rounded-full text-sm font-bold text-white bg-black">
+                Sign out
+              </button>
+            </div>
+          ) : (
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button
               type="button"
@@ -118,6 +129,7 @@ export default function MobileMenu({ id, isOpen, onClose, wishlistCount, onSignI
               Create account
             </button>
           </div>
+          )}
         </div>
       )}
     </>

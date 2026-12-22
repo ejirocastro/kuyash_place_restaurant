@@ -14,4 +14,9 @@ export const RATE_LIMITS = {
   viewReservation: { bucket: "reservation-view", max: 3000, windowSeconds: TEN_MINUTES },
   sendEnquiry: { bucket: "enquiry", max: 40, windowSeconds: TEN_MINUTES },
   staffSignIn: { bucket: "staff-login", max: 10, windowSeconds: 900 },
+  register: { bucket: "register", max: 20, windowSeconds: TEN_MINUTES },
+  signIn: { bucket: "sign-in", max: 40, windowSeconds: 900 },
+  passwordResetRequest: { bucket: "reset-request", max: 10, windowSeconds: 900 },
+  passwordReset: { bucket: "reset", max: 20, windowSeconds: 900 },
+  passwordCheck: { bucket: "password-check", max: 10, windowSeconds: 900 },
 } satisfies Record<string, RateLimitRule>;

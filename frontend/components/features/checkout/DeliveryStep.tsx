@@ -1,12 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { MapPin, Phone, User } from "lucide-react";
+import { Check, MapPin, Phone, User } from "lucide-react";
+import type { SavedAddress } from "@/lib/account";
 
 interface DeliveryStepProps {
   /** Earlier answers, when coming back to this step */
   initial: DeliveryData | null;
   onNext: (data: DeliveryData) => void;
+  /** Signed-in customers: their saved addresses, and the option to save a new one */
+  account?: { addresses: SavedAddress[] } | null;
 }
 
 export interface DeliveryData {
@@ -17,9 +20,22 @@ export interface DeliveryData {
   state: string;
   zipCode: string;
   deliveryNotes?: string;
+  /** Signed-in customers can save a new address to their account */
+  saveToAccount?: boolean;
 }
 
-export default function DeliveryStep({ initial, onNext }: DeliveryStepProps) {
+/** The form's fields filled from a saved address */
+export function fromSavedAddress(a: SavedAddress): DeliveryData {
+  return { fullName: a.fullName, phone: a.phone, address: a.address, city: a.city, state: a.state, zipCode: a.zipCode, deliveryNotes: a.notes };
+}
+
+const sameAddress = (form: DeliveryData, a: SavedAddress) =>
+  (["fullName", "phone", "address", "city", "state", "zipCode"] as const).every(
+    (k) => (form[k] ?? "").trim().toLowerCase() === (fromSavedAddress(a)[k] ?? "").trim().toLowerCase()
+  );
+
+export default function DeliveryStep({ initial, onNext, account }: DeliveryStepProps) {
+  const saved = account?.addresses ?? [];
   const [formData, setFormData] = useState<DeliveryData>(initial ?? {
     fullName: "",
     phone: "",
@@ -30,9 +46,12 @@ export default function DeliveryStep({ initial, onNext }: DeliveryStepProps) {
     deliveryNotes: "",
   });
 
+  const [saveToAccount, setSaveToAccount] = useState(initial?.saveToAccount ?? saved.length === 0);
+  const matching = saved.find((a) => sameAddress(formData, a));
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onNext(formData);
+    onNext({ ...formData, saveToAccount: Boolean(account) && !matching && saveToAccount });
   };
 
   const handleChange = (field: keyof DeliveryData, value: string) => {
@@ -45,6 +64,33 @@ export default function DeliveryStep({ initial, onNext }: DeliveryStepProps) {
         <h2 className="font-black text-xl sm:text-2xl mb-6" style={{ fontFamily: "var(--font-playfair)", color: "var(--black)" }}>
           Delivery Information
         </h2>
+
+        {saved.length > 0 && (
+          <fieldset className="mb-6">
+            <legend className="text-sm font-semibold mb-2" style={{ color: "var(--black)" }}>Your saved addresses</legend>
+            <div className="grid sm:grid-cols-2 gap-2">
+              {saved.map((a) => {
+                const chosen = matching?.id === a.id;
+                return (
+                  <button
+                    key={a.id}
+                    type="button"
+                    aria-pressed={chosen}
+                    onClick={() => setFormData(fromSavedAddress(a))}
+                    className="text-left rounded-lg border px-4 py-3 transition-colors"
+                    style={chosen ? { borderColor: "var(--red)", background: "rgba(217,4,41,0.05)" } : { borderColor: "var(--gray-mid)" }}
+                  >
+                    <span className="flex items-center justify-between gap-2 text-sm font-bold" style={{ color: "var(--black)" }}>
+                      {a.label}
+                      {chosen && <Check className="w-4 h-4 shrink-0" style={{ color: "var(--red)" }} />}
+                    </span>
+                    <span className="block text-xs truncate" style={{ color: "var(--text-muted)" }}>{a.address}, {a.city}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
 
         <div className="space-y-4">
           {/* Full Name */}
@@ -160,6 +206,13 @@ export default function DeliveryStep({ initial, onNext }: DeliveryStepProps) {
             />
           </div>
         </div>
+
+        {account && !matching && (
+          <label className="mt-5 flex items-center gap-3 text-sm font-semibold cursor-pointer" style={{ color: "var(--black)" }}>
+            <input type="checkbox" checked={saveToAccount} onChange={(e) => setSaveToAccount(e.target.checked)} className="w-5 h-5 accent-[var(--red)]" />
+            Save this address to my account
+          </label>
+        )}
 
         <button
           type="submit"

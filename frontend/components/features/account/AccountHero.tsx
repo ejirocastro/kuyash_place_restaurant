@@ -1,13 +1,21 @@
 "use client";
 
-import { User, ShoppingBag, MapPin, CreditCard } from "lucide-react";
+import { CalendarDays, LogOut, MapPin, ShoppingBag } from "lucide-react";
+import type { CustomerProfile } from "@/lib/account";
 
-export default function AccountHero() {
+interface AccountHeroProps {
+  customer: CustomerProfile;
+  /** Null while the orders load */
+  orderCount: number | null;
+  onSignOut: () => void;
+}
+
+export default function AccountHero({ customer, orderCount, onSignOut }: AccountHeroProps) {
+  const firstName = customer.name.trim().split(/\s+/)[0];
   const stats = [
-    { icon: ShoppingBag, label: "Orders", value: "12", color: "var(--red)" },
-    { icon: MapPin, label: "Addresses", value: "3", color: "#10b981" },
-    { icon: CreditCard, label: "Cards", value: "2", color: "#3b82f6" },
-    { icon: User, label: "Member Since", value: "2024", color: "#f59e0b" },
+    { icon: ShoppingBag, label: "Orders", value: orderCount === null ? "–" : String(orderCount), color: "var(--red)" },
+    { icon: MapPin, label: "Addresses", value: String(customer.addresses.length), color: "#10b981" },
+    { icon: CalendarDays, label: "Member Since", value: String(new Date(customer.memberSince).getFullYear()), color: "#f59e0b" },
   ];
 
   return (
@@ -18,22 +26,31 @@ export default function AccountHero() {
 
       <div className="container-custom py-6 sm:py-8 relative">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 lg:gap-8">
-          <div className="lg:w-auto">
-            <h1 className="font-black text-3xl sm:text-4xl mb-1" style={{ fontFamily: "var(--font-playfair)", color: "var(--black)" }}>
-              My Account
-            </h1>
-            <p className="text-sm sm:text-base" style={{ color: "var(--text-muted)" }}>
-              Manage your profile, orders, and preferences
-            </p>
+          <div className="flex items-start justify-between gap-4 lg:block">
+            <div className="min-w-0">
+              <h1 className="font-black text-3xl sm:text-4xl mb-1 break-words" style={{ fontFamily: "var(--font-playfair)", color: "var(--black)" }}>
+                Hello, {firstName}
+              </h1>
+              <p className="text-sm sm:text-base break-all" style={{ color: "var(--text-muted)" }}>
+                {customer.email}
+              </p>
+            </div>
+            <button
+              onClick={onSignOut}
+              className="lg:hidden shrink-0 mt-1 px-3 py-2 rounded-lg text-sm font-bold flex items-center gap-1.5 bg-white border"
+              style={{ borderColor: "var(--gray-mid)", color: "var(--black)" }}
+            >
+              <LogOut className="w-4 h-4" /> Sign out
+            </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:gap-4 lg:flex-nowrap lg:gap-6">
-            {stats.map((stat, idx) => {
+          <div className="grid grid-cols-3 gap-2 sm:gap-4 sm:flex sm:flex-wrap lg:flex-nowrap lg:items-center lg:gap-6">
+            {stats.map((stat) => {
               const Icon = stat.icon;
               return (
                 <div
-                  key={idx}
-                  className="bg-white rounded-lg px-3 py-2 sm:px-4 sm:py-3 flex items-center gap-2 sm:gap-3 min-w-0 transition-all hover:shadow-md"
+                  key={stat.label}
+                  className="bg-white rounded-lg px-3 py-2 sm:px-4 sm:py-3 flex flex-col sm:flex-row items-start sm:items-center gap-1.5 sm:gap-3 min-w-0"
                   style={{ border: "1px solid var(--gray-mid)" }}
                 >
                   <div
@@ -46,13 +63,20 @@ export default function AccountHero() {
                     <p className="font-black text-lg sm:text-xl leading-none mb-0.5" style={{ fontFamily: "var(--font-playfair)", color: "var(--black)" }}>
                       {stat.value}
                     </p>
-                    <p className="text-[10px] sm:text-xs font-semibold max-sm:leading-tight sm:truncate" style={{ color: "var(--text-muted)" }}>
+                    <p className="text-[10px] sm:text-xs font-semibold leading-tight" style={{ color: "var(--text-muted)" }}>
                       {stat.label}
                     </p>
                   </div>
                 </div>
               );
             })}
+            <button
+              onClick={onSignOut}
+              className="hidden lg:flex px-4 py-3 rounded-lg text-sm font-bold items-center gap-2 bg-white border hover:opacity-80"
+              style={{ borderColor: "var(--gray-mid)", color: "var(--black)" }}
+            >
+              <LogOut className="w-4 h-4" /> Sign out
+            </button>
           </div>
         </div>
       </div>

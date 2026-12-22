@@ -8,8 +8,8 @@ The only server code in `app/api/v1/` is one-line route files that hand each req
 ```
 app/api/v1/**/route.ts      HTTP entry points. One line each: export const POST = orderController.place
         │
-server/modules/<module>/    One folder per business area (orders, reservations, enquiries,
-        │                   payments, staff, tables, catalog, health), each split into:
+server/modules/<module>/    One folder per business area (accounts, orders, reservations, enquiries,
+        │                   payments, notifications, staff, tables, catalog, health), each split into:
         │   *.controller.ts     reads the request, calls the service, shapes the response
         │   *.schemas.ts        zod schemas for request bodies (input validation)
         │   *.service.ts        business rules; knows nothing about HTTP or MongoDB
@@ -21,7 +21,7 @@ server/modules/<module>/    One folder per business area (orders, reservations, 
 server/http/                route() pipeline (rate limit → access check → handler → error mapping),
         │                   request parsing, responses, the table of rate limits
 server/infrastructure/      MongoDB connection and base repository, HMAC signing,
-        │                   MongoDB rate limiter, Paystack gateway
+        │                   MongoDB rate limiter, Paystack gateway, Resend email, scrypt passwords
 server/core/                errors, ids, crypto helpers, shared validation rules
 server/config/env.ts        the only place that reads process.env
 server/container.ts         composition root: builds every service with its dependencies
@@ -51,3 +51,11 @@ MongoDB, through the official driver. Each repository declares its collection an
 are created on first use. Ids are the public order and booking numbers (`KYS-…`, `RSV-…`), stored as `_id`.
 Without `MONGODB_URI`, `npm run dev` starts a private MongoDB with its data in `.data/mongodb`.
 Production refuses to start one and requires `MONGODB_URI`.
+
+## Customer accounts
+
+`modules/accounts`: email and password, hashed with scrypt. A session is a random token in an
+httpOnly cookie; MongoDB keeps only its SHA-256 hash, so a leaked database can't be used to sign in.
+Sessions last 30 days and are extended while in use; changing or resetting the password signs out
+every other device. Reset links are single-use, expire in an hour, and carry the token after `#`
+so it never reaches server logs. Sign-in is rate-limited per address and per account.
