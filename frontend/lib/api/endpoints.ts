@@ -35,6 +35,7 @@ export const endpoints = {
 
   staff: {
     session: `${BASE}/staff/session`,
+    activity: (after: string | null) => `${BASE}/staff/activity${after ? `?after=${encodeURIComponent(after)}` : ""}`,
     list: (name: StaffListName, archive = false) => `${BASE}/staff/${name}${archive ? "?scope=archive" : ""}`,
     item: (name: StaffListName, itemId: string) => `${BASE}/staff/${name}/${id(itemId)}`,
   },

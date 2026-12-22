@@ -57,6 +57,18 @@ export class MongoOrderRepository extends MongoRepository<OrderDocument> impleme
     await (await this.collection()).updateMany({ _id: { $in: ids }, customerId: null }, { $set: { customerId } });
   }
 
+  async markPaid(id: string, at: Date): Promise<{ order: Order; changed: boolean } | null> {
+    const orders = await this.collection();
+    const paid = await orders.findOneAndUpdate(
+      { _id: id, paymentStatus: "unpaid" },
+      { $set: { paymentStatus: "paid", updatedAt: at } },
+      { returnDocument: "after" }
+    );
+    if (paid) return { order: toOrder(paid), changed: true };
+    const existing = await orders.findOne({ _id: id });
+    return existing && { order: toOrder(existing), changed: false };
+  }
+
   async update(id: string, change: OrderChange, at: Date): Promise<Order | null> {
     const document = await (await this.collection()).findOneAndUpdate(
       { _id: id },

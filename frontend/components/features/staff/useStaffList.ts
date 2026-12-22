@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { ApiRequestError, api, endpoints, errorMessage, type StaffListName } from "@/lib/api";
+import { ACTIVITY_EVENT } from "./alerts/alertsStore";
 
 /** Loads a staff list and keeps it fresh while the page is visible */
 export function useStaffList<T>(name: StaffListName, refreshMs = 10_000) {
@@ -25,12 +26,16 @@ export function useStaffList<T>(name: StaffListName, refreshMs = 10_000) {
     const tick = () => { if (document.visibilityState === "visible") refresh(); };
     const timer = setInterval(tick, refreshMs);
     document.addEventListener("visibilitychange", tick);
+    // An alert for this list: refresh now rather than at the next check
+    const onActivity = (e: Event) => { if ((e as CustomEvent<string[]>).detail?.includes(name)) refresh(); };
+    window.addEventListener(ACTIVITY_EVENT, onActivity);
     return () => {
       clearTimeout(first);
       clearInterval(timer);
       document.removeEventListener("visibilitychange", tick);
+      window.removeEventListener(ACTIVITY_EVENT, onActivity);
     };
-  }, [refresh, refreshMs]);
+  }, [refresh, refreshMs, name]);
 
   const update = async (id: string, change: Record<string, string>) => {
     try {

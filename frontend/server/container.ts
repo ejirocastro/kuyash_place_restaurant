@@ -1,5 +1,6 @@
 import "server-only";
 import { config } from "@/server/config/env";
+import { InProcessEventBus } from "@/server/events/event-bus";
 import { database } from "@/server/infrastructure/database/mongo-client";
 import { ConsoleEmailSender, DisabledEmailSender, ResendEmailSender } from "@/server/infrastructure/email/resend-email-sender";
 import { PaystackGateway } from "@/server/infrastructure/payments/paystack-gateway";
@@ -24,6 +25,8 @@ import { PaymentOptions } from "@/server/modules/payments/payment-options";
 import { PaymentService } from "@/server/modules/payments/payment.service";
 import { MongoReservationRepository } from "@/server/modules/reservations/mongo-reservation.repository";
 import { ReservationService } from "@/server/modules/reservations/reservation.service";
+import { MongoActivityRepository } from "@/server/modules/staff-activity/mongo-activity.repository";
+import { StaffActivityService } from "@/server/modules/staff-activity/staff-activity.service";
 import { StaffAuthService } from "@/server/modules/staff/staff-auth.service";
 import { TableCodeService } from "@/server/modules/tables/table-code.service";
 
@@ -49,14 +52,19 @@ function build() {
   const customers = new MongoCustomerRepository(database);
   const auth = new AuthenticationService(customers, new MongoSessionRepository(database), new ScryptPasswordHasher(), rateLimiter, emails);
 
-  const orders = new OrderService(new MongoOrderRepository(database), new StaticMenuCatalog(), tables, paymentOptions);
+  // Subscribers to what happens. Add email, SMS or push alerts here without touching the services.
+  const staffActivity = new StaffActivityService(new MongoActivityRepository(database));
+  const events = new InProcessEventBus([staffActivity.handle]);
+
+  const orders = new OrderService(new MongoOrderRepository(database), new StaticMenuCatalog(), tables, paymentOptions, events);
 
   return {
     orders,
     payments: new PaymentService(orders, new PaystackGateway(settings.paystack), paymentOptions),
     paymentOptions,
-    reservations: new ReservationService(new MongoReservationRepository(database)),
-    enquiries: new EnquiryService(new MongoEnquiryRepository(database)),
+    reservations: new ReservationService(new MongoReservationRepository(database), events),
+    enquiries: new EnquiryService(new MongoEnquiryRepository(database), events),
+    staffActivity,
     tables,
     staffAuth: new StaffAuthService(signer, settings.staffPassword),
     auth,

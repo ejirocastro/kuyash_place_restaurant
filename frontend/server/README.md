@@ -9,7 +9,7 @@ The only server code in `app/api/v1/` is one-line route files that hand each req
 app/api/v1/**/route.ts      HTTP entry points. One line each: export const POST = orderController.place
         │
 server/modules/<module>/    One folder per business area (accounts, orders, reservations, enquiries,
-        │                   payments, notifications, staff, tables, catalog, health), each split into:
+        │                   payments, notifications, staff, staff-activity, tables, catalog, health), each split into:
         │   *.controller.ts     reads the request, calls the service, shapes the response
         │   *.schemas.ts        zod schemas for request bodies (input validation)
         │   *.service.ts        business rules; knows nothing about HTTP or MongoDB
@@ -22,6 +22,8 @@ server/http/                route() pipeline (rate limit → access check → ha
         │                   request parsing, responses, the table of rate limits
 server/infrastructure/      MongoDB connection and base repository, HMAC signing,
         │                   MongoDB rate limiter, Paystack gateway, Resend email, scrypt passwords
+server/events/              event bus: services announce what happened (order placed, paid, ...)
+        │                   and listeners react, without the services knowing who listens
 server/core/                errors, ids, crypto helpers, shared validation rules
 server/config/env.ts        the only place that reads process.env
 server/container.ts         composition root: builds every service with its dependencies
@@ -59,3 +61,14 @@ httpOnly cookie; MongoDB keeps only its SHA-256 hash, so a leaked database can't
 Sessions last 30 days and are extended while in use; changing or resetting the password signs out
 every other device. Reset links are single-use, expire in an hour, and carry the token after `#`
 so it never reaches server logs. Sign-in is rate-limited per address and per account.
+
+## Staff alerts
+
+Order, reservation and enquiry services publish events (`server/events`) when something new
+happens: an order placed, an order paid, a booking request, a message. `modules/staff-activity`
+listens, writes a short line for each to the `staff_activity` collection (kept 7 days), and serves
+them at `GET /api/v1/staff/activity?after=<cursor>`. Events fire only for real changes: a
+double-tapped order or a payment confirmed by both the webhook and the return page alerts once.
+The staff pages check every 10 seconds and show an alert, play a sound, count new items in the menu
+and refresh the open list. To alert in other ways later (SMS, push), add another listener in
+`container.ts`; the services don't change.

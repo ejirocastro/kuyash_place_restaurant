@@ -1,5 +1,6 @@
 import "server-only";
 import { NotFoundError } from "@/server/core/errors";
+import type { EventBus } from "@/server/events/event-bus";
 import { ID_PREFIX, newPublicId, normalizeId } from "@/server/core/ids";
 import type { Enquiry, EnquiryScope, EnquiryStatus } from "./enquiry.entity";
 import type { EnquiryRepository } from "./enquiry.repository";
@@ -7,17 +8,23 @@ import type { SubmitEnquiryInput } from "./enquiry.schemas";
 
 /** Contact messages, catering requests, academy enrollments and newsletter sign-ups */
 export class EnquiryService {
-  constructor(private readonly enquiries: EnquiryRepository, private readonly now: () => Date = () => new Date()) {}
+  constructor(
+    private readonly enquiries: EnquiryRepository,
+    private readonly events: EventBus,
+    private readonly now: () => Date = () => new Date()
+  ) {}
 
-  submit(input: SubmitEnquiryInput): Promise<Enquiry> {
+  async submit(input: SubmitEnquiryInput): Promise<Enquiry> {
     const now = this.now();
-    return this.enquiries.create({
+    const enquiry = await this.enquiries.create({
       id: newPublicId(ID_PREFIX.enquiry),
       ...input,
       status: "new",
       createdAt: now,
       updatedAt: now,
     });
+    await this.events.publish({ type: "enquiry.received", enquiry });
+    return enquiry;
   }
 
   list(scope: EnquiryScope): Promise<Enquiry[]> {

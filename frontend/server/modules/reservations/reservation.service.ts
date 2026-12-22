@@ -1,6 +1,7 @@
 import "server-only";
 import { lagosToday } from "@/lib/reservations";
 import { NotFoundError } from "@/server/core/errors";
+import type { EventBus } from "@/server/events/event-bus";
 import { ID_PREFIX, newPublicId, normalizeId } from "@/server/core/ids";
 import { minuteOfDay, type Reservation, type ReservationScope, type ReservationStatus } from "./reservation.entity";
 import type { ReservationRepository } from "./reservation.repository";
@@ -12,13 +13,14 @@ const LIST_LIMITS: Record<ReservationScope, number> = { upcoming: 300, past: 100
 export class ReservationService {
   constructor(
     private readonly reservations: ReservationRepository,
+    private readonly events: EventBus,
     private readonly now: () => Date = () => new Date(),
     private readonly today: () => string = lagosToday
   ) {}
 
-  book(input: BookReservationInput): Promise<Reservation> {
+  async book(input: BookReservationInput): Promise<Reservation> {
     const now = this.now();
-    return this.reservations.create({
+    const reservation = await this.reservations.create({
       id: newPublicId(ID_PREFIX.reservation),
       ...input,
       minuteOfDay: minuteOfDay(input.time),
@@ -26,6 +28,8 @@ export class ReservationService {
       createdAt: now,
       updatedAt: now,
     });
+    await this.events.publish({ type: "reservation.requested", reservation });
+    return reservation;
   }
 
   async get(id: string): Promise<Reservation> {

@@ -2,6 +2,7 @@ import "server-only";
 import { findPromo, priceOrder } from "@/lib/pricing";
 import { NotFoundError, ValidationError } from "@/server/core/errors";
 import { ID_PREFIX, newPublicId, normalizeId } from "@/server/core/ids";
+import type { EventBus } from "@/server/events/event-bus";
 import type { MenuCatalog } from "@/server/modules/catalog/menu-catalog";
 import type { PaymentOptions } from "@/server/modules/payments/payment-options";
 import type { TableCodeService } from "@/server/modules/tables/table-code.service";
@@ -18,6 +19,7 @@ export class OrderService {
     private readonly catalog: MenuCatalog,
     private readonly tables: TableCodeService,
     private readonly paymentOptions: PaymentOptions,
+    private readonly events: EventBus,
     private readonly now: () => Date = () => new Date()
   ) {}
 
@@ -38,9 +40,10 @@ export class OrderService {
     const subtotal = lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
     const promo = input.promoCode ? findPromo(input.promoCode) : undefined;
     const now = this.now();
+    const id = newPublicId(ID_PREFIX.order);
 
-    return this.orders.create({
-      id: newPublicId(ID_PREFIX.order),
+    const order = await this.orders.create({
+      id,
       clientKey: input.clientKey,
       customerId,
       type: input.type,
@@ -56,6 +59,9 @@ export class OrderService {
       createdAt: now,
       updatedAt: now,
     });
+    // A repeated tap returns the first order; only a genuinely new one is announced
+    if (order.id === id) await this.events.publish({ type: "order.placed", order });
+    return order;
   }
 
   async get(id: string): Promise<Order> {
@@ -83,8 +89,12 @@ export class OrderService {
     return this.orders.assignToCustomer([...new Set(ids.map(normalizeId))], customerId);
   }
 
-  markPaid(id: string): Promise<Order> {
-    return this.update(id, { paymentStatus: "paid" });
+  /** Records a confirmed payment, announcing it only the first time */
+  async markPaid(id: string): Promise<Order> {
+    const result = await this.orders.markPaid(normalizeId(id), this.now());
+    if (!result) throw new NotFoundError("We couldn't find that order.");
+    if (result.changed) await this.events.publish({ type: "order.paid", order: result.order });
+    return result.order;
   }
 
   private priceLines(items: PlaceOrderInput["items"]): OrderLine[] {
