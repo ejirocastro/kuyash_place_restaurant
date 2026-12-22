@@ -1,8 +1,12 @@
 "use client";
 
 import { MapPin, CreditCard, Wallet, Banknote } from "lucide-react";
+import { paymentLabel } from "@/components/features/checkout/PaymentStep";
 
 interface OrderSummaryProps {
+  /** Set for orders placed from a table */
+  tableNumber?: number;
+  paymentStatus?: "unpaid" | "paid";
   deliveryAddress: {
     fullName: string;
     phone: string;
@@ -23,17 +27,11 @@ interface OrderSummaryProps {
   promoCode?: string;
 }
 
-export default function OrderSummary({ deliveryAddress, paymentMethod, pricing, promoCode }: OrderSummaryProps) {
+export default function OrderSummary({ tableNumber, paymentStatus, deliveryAddress, paymentMethod, pricing, promoCode }: OrderSummaryProps) {
   const paymentIcons = {
     card: CreditCard,
     transfer: Wallet,
     cash: Banknote,
-  };
-
-  const paymentLabels = {
-    card: "Credit/Debit Card",
-    transfer: "Bank Transfer",
-    cash: "Cash on Delivery",
   };
 
   const PaymentIcon = paymentIcons[paymentMethod];
@@ -48,14 +46,16 @@ export default function OrderSummary({ deliveryAddress, paymentMethod, pricing, 
       <div className="mb-6">
         <div className="flex items-center gap-2 mb-3">
           <MapPin className="w-5 h-5" style={{ color: "var(--red)" }} />
-          <h3 className="font-bold text-sm" style={{ color: "var(--black)" }}>Delivery Address</h3>
+          <h3 className="font-bold text-sm" style={{ color: "var(--black)" }}>{tableNumber ? `Table ${tableNumber}` : "Delivery Address"}</h3>
         </div>
         <div className="pl-7 space-y-1">
           <p className="font-semibold text-sm" style={{ color: "var(--black)" }}>{deliveryAddress.fullName}</p>
-          <p className="text-sm" style={{ color: "var(--text-muted)" }}>{deliveryAddress.phone}</p>
-          <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-            {deliveryAddress.address}, {deliveryAddress.city}, {deliveryAddress.state} {deliveryAddress.zipCode}
-          </p>
+          {deliveryAddress.phone && <p className="text-sm" style={{ color: "var(--text-muted)" }}>{deliveryAddress.phone}</p>}
+          {!tableNumber && (
+            <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+              {deliveryAddress.address}, {deliveryAddress.city}, {deliveryAddress.state} {deliveryAddress.zipCode}
+            </p>
+          )}
           {deliveryAddress.deliveryNotes && (
             <p className="text-xs italic mt-2" style={{ color: "var(--text-muted)" }}>
               Note: {deliveryAddress.deliveryNotes}
@@ -71,7 +71,8 @@ export default function OrderSummary({ deliveryAddress, paymentMethod, pricing, 
           <h3 className="font-bold text-sm" style={{ color: "var(--black)" }}>Payment Method</h3>
         </div>
         <p className="pl-7 text-sm" style={{ color: "var(--text-muted)" }}>
-          {paymentLabels[paymentMethod]}
+          {paymentLabel(paymentMethod, tableNumber ? "dine_in" : "delivery")}
+          {paymentStatus && <span className="font-semibold" style={{ color: paymentStatus === "paid" ? "#047857" : "var(--black)" }}> · {paymentStatus === "paid" ? "Paid" : "Not paid yet"}</span>}
         </p>
       </div>
 
@@ -87,10 +88,12 @@ export default function OrderSummary({ deliveryAddress, paymentMethod, pricing, 
             <span className="font-semibold" style={{ color: "var(--red)" }}>-₦{pricing.discount.toFixed(2)}</span>
           </div>
         ) : null}
-        <div className="flex justify-between text-sm">
-          <span style={{ color: "var(--text-muted)" }}>Delivery Fee</span>
-          <span className="font-semibold" style={{ color: "var(--black)" }}>₦{pricing.deliveryFee.toFixed(2)}</span>
-        </div>
+        {!tableNumber && (
+          <div className="flex justify-between text-sm">
+            <span style={{ color: "var(--text-muted)" }}>Delivery Fee</span>
+            <span className="font-semibold" style={{ color: "var(--black)" }}>₦{pricing.deliveryFee.toFixed(2)}</span>
+          </div>
+        )}
         <div className="flex justify-between text-sm">
           <span style={{ color: "var(--text-muted)" }}>Tax (7.5%)</span>
           <span className="font-semibold" style={{ color: "var(--black)" }}>₦{pricing.tax.toFixed(2)}</span>

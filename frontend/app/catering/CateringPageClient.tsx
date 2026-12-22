@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, Users, Calendar, Clock, ChefHat, Utensils, MessageSquare, Phone, Mail } from "lucide-react";
 import { BUSINESS } from "@/lib/data/business";
+import { api, endpoints, errorMessage } from "@/lib/api";
 
 interface CateringPackage {
   id: string;
@@ -85,10 +86,31 @@ export default function CateringPage() {
     message: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    alert("Thank you! We'll contact you within 24 hours with a detailed quote.");
-    console.log("Catering Quote Request:", formData);
+    setStatus("sending");
+    setError("");
+    const { name, email, phone, ...rest } = formData;
+    const answers = {
+      Event: rest.eventType,
+      Date: rest.eventDate,
+      Guests: rest.guestCount,
+      Package: CATERING_PACKAGES.find((p) => p.id === rest.packageId)?.name ?? rest.packageId,
+      Venue: rest.venue,
+      Message: rest.message,
+    };
+    try {
+      await api(endpoints.enquiries, {
+        body: { kind: "catering", name, email, phone, details: Object.fromEntries(Object.entries(answers).filter(([, v]) => v)) },
+      });
+      setStatus("sent");
+    } catch (err) {
+      setError(errorMessage(err));
+      setStatus("idle");
+    }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -391,12 +413,20 @@ export default function CateringPage() {
                 />
               </div>
 
+              {error && <p role="alert" className="text-sm font-semibold" style={{ color: "var(--red-dark)" }}>{error}</p>}
+              {status === "sent" && (
+                <p role="status" className="p-4 rounded-lg text-sm font-semibold" style={{ background: "#ecfdf5", color: "#065f46" }}>
+                  Thank you! We&apos;ll contact you within 24 hours with a detailed quote.
+                </p>
+              )}
+
               <button
                 type="submit"
-                className="w-full py-4 rounded-full font-bold text-white text-lg transition-all hover:opacity-90"
+                disabled={status !== "idle"}
+                className="disabled:opacity-60 w-full py-4 rounded-full font-bold text-white text-lg transition-all hover:opacity-90"
                 style={{ background: "var(--red)" }}
               >
-                Request Free Quote
+                {status === "sending" ? "Sending…" : status === "sent" ? "Request Sent" : "Request Free Quote"}
               </button>
 
               <p className="text-xs text-center" style={{ color: "var(--text-muted)" }}>

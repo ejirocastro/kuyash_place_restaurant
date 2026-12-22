@@ -2,10 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { Package, Clock, CheckCircle, XCircle, ShoppingCart, Eye } from "lucide-react";
-import { useOrderHistoryStore } from "@/lib/store/orderHistoryStore";
+import { useOrderHistoryStore, type HistoricalOrder } from "@/lib/store/orderHistoryStore";
 import { useCartStore } from "@/lib/store/cartStore";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { paymentLabel } from "@/components/features/checkout/PaymentStep";
+import { api, endpoints } from "@/lib/api";
 import DishImage from "@/components/ui/DishImage";
 
 const STATUS_CONFIG = {
@@ -18,9 +20,21 @@ const STATUS_CONFIG = {
 
 export default function OrdersPage() {
   const router = useRouter();
-  const { orders } = useOrderHistoryStore();
+  const { orders, syncOrders } = useOrderHistoryStore();
   const { addItem, clearCart } = useCartStore();
   const [reordering, setReordering] = useState<string | null>(null);
+
+  // Refresh the status of orders still in progress each time the list is opened
+  useEffect(() => {
+    const open = useOrderHistoryStore
+      .getState()
+      .orders.filter((o) => o.type && o.status !== "delivered" && o.status !== "cancelled")
+      .slice(0, 10);
+    Promise.allSettled(open.map((o) => api<{ order: HistoricalOrder }>(endpoints.order(o.orderId)))).then((results) => {
+      const fresh = results.flatMap((r) => (r.status === "fulfilled" ? [r.value.order] : []));
+      if (fresh.length) syncOrders(fresh);
+    });
+  }, [syncOrders]);
 
   const handleReorder = (orderId: string) => {
     const order = orders.find((o) => o.orderId === orderId);
@@ -192,8 +206,10 @@ export default function OrdersPage() {
                     <div className="flex items-center justify-between pt-4 border-t" style={{ borderColor: "var(--gray-mid)" }}>
                       <div>
                         <p className="text-xs mb-1" style={{ color: "var(--text-muted)" }}>
-                          {order.deliveryOption.charAt(0).toUpperCase() + order.deliveryOption.slice(1)} Delivery •{" "}
-                          {order.paymentMethod === "card" ? "Card" : order.paymentMethod === "transfer" ? "Transfer" : "Cash on Delivery"}
+                          {order.tableNumber
+                            ? `Table ${order.tableNumber}`
+                            : `${order.deliveryOption.charAt(0).toUpperCase() + order.deliveryOption.slice(1)} Delivery`}{" "}
+                          • {paymentLabel(order.paymentMethod, order.type)}
                         </p>
                         <p className="text-xs" style={{ color: "var(--text-muted)" }}>
                           {order.items.length} {order.items.length === 1 ? "item" : "items"}

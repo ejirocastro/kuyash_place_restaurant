@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { api, endpoints, errorMessage } from "@/lib/api";
+import { RESERVATION_TIMES, type Reservation } from "@/lib/reservations";
 import { Calendar, Users, Clock, Sparkles, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import ReservationHero from "@/components/features/reservations/ReservationHero";
 import TableSelection from "@/components/features/reservations/TableSelection";
@@ -30,6 +33,22 @@ export default function ReservationsPage() {
     phone: "",
     specialRequests: "",
   });
+
+  const router = useRouter();
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+
+  const submit = async () => {
+    setSending(true);
+    setError("");
+    try {
+      const { reservation: saved } = await api<{ reservation: Reservation }>(endpoints.reservations, { body: reservation });
+      router.push(`/reservations/${saved.id}`);
+    } catch (err) {
+      setError(errorMessage(err));
+      setSending(false);
+    }
+  };
 
   const updateReservation = (data: Partial<ReservationData>) => {
     setReservation((prev) => ({ ...prev, ...data }));
@@ -98,6 +117,8 @@ export default function ReservationsPage() {
             {step === 2 && <TableSelection reservation={reservation} updateReservation={updateReservation} />}
             {step === 3 && <GuestInfoForm reservation={reservation} updateReservation={updateReservation} />}
 
+            {error && <p role="alert" className="mt-4 text-sm font-semibold" style={{ color: "var(--red-dark)" }}>{error}</p>}
+
             {/* Navigation Buttons */}
             <div className="flex gap-3 mt-6">
               {step > 1 && (
@@ -113,13 +134,13 @@ export default function ReservationsPage() {
               <button
                 onClick={() => {
                   if (step < 3) setStep((prev) => (prev + 1) as 1 | 2 | 3);
-                  else alert("Reservation submitted!");
+                  else submit();
                 }}
-                disabled={!canProceed()}
+                disabled={!canProceed() || sending}
                 className="flex-1 px-6 py-3 rounded-lg font-bold flex items-center justify-center gap-2 transition-all disabled:opacity-40"
                 style={{ background: "var(--red)", color: "white" }}
               >
-                {step === 3 ? "Confirm Reservation" : "Continue"}
+                {sending ? "Sending…" : step === 3 ? "Request Reservation" : "Continue"}
                 {step < 3 && <ChevronRight className="w-4 h-4" />}
               </button>
             </div>
@@ -141,11 +162,7 @@ function DateTimeStep({
   reservation: ReservationData;
   updateReservation: (data: Partial<ReservationData>) => void;
 }) {
-  const timeSlots = [
-    "11:00 AM", "11:30 AM", "12:00 PM", "12:30 PM", "1:00 PM", "1:30 PM",
-    "2:00 PM", "5:00 PM", "5:30 PM", "6:00 PM", "6:30 PM", "7:00 PM",
-    "7:30 PM", "8:00 PM", "8:30 PM", "9:00 PM", "9:30 PM", "10:00 PM",
-  ];
+  const timeSlots = RESERVATION_TIMES;
 
   const guestOptions = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20];
 

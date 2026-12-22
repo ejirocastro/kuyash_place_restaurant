@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
+import PaymentPanel from "@/components/features/orders/PaymentPanel";
+import QrPass from "@/components/ui/QrPass";
+import { useLiveOrder } from "@/components/features/orders/useLiveOrder";
 import { OrderStatus, OrderDetails, OrderSummary } from "@/components/features/orders";
 import { useOrderHistoryStore } from "@/lib/store/orderHistoryStore";
 import { ArrowLeft, Phone, MessageCircle, SearchX, XCircle } from "lucide-react";
@@ -46,11 +49,13 @@ export default function OrderTrackingPage() {
   const router = useRouter();
   const orderId = params.id as string;
 
-  // TODO: fetch from the orders API once it exists; for now orders live in this browser's history
+  // The server has the live order; the copy saved on this device covers being offline
   const hydrated = useOrderHistoryHydrated();
-  const orderData = useOrderHistoryStore((s) => s.orders.find((o) => o.orderId === orderId));
+  const savedOrder = useOrderHistoryStore((s) => s.orders.find((o) => o.orderId === orderId));
+  const { order: liveOrder, bank, loading, error, refresh } = useLiveOrder(orderId);
+  const orderData = liveOrder ?? savedOrder;
 
-  if (!hydrated) {
+  if (!hydrated || (loading && !orderData)) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center" role="status">
@@ -66,8 +71,8 @@ export default function OrderTrackingPage() {
     return (
       <OrderMessage
         icon={<SearchX className="w-8 h-8" style={{ color: "var(--red)" }} />}
-        title="We couldn't find that order"
-        body={`There's no order ${orderId} on this device. Check the order number, or see your past orders.`}
+        title={error ? "We couldn't load that order" : "We couldn't find that order"}
+        body={error || `There's no order ${orderId}. Check the order number, or see your past orders.`}
       />
     );
   }
@@ -83,6 +88,7 @@ export default function OrderTrackingPage() {
   }
 
   const isDelivered = orderData.status === "delivered";
+  const isDineIn = orderData.type === "dine_in";
 
   return (
     <div className="min-h-screen flex flex-col pt-20 sm:pt-24" style={{ background: "var(--off-white)" }}>
@@ -106,7 +112,7 @@ export default function OrderTrackingPage() {
             </h1>
             <p className="text-sm sm:text-base" style={{ color: "var(--text-muted)" }}>
               {isDelivered
-                ? "This order has been delivered. Enjoy your meal!"
+                ? isDineIn ? "Enjoy your meal!" : "This order has been delivered. Enjoy your meal!"
                 : "Thanks for your order. Follow its progress below."}
             </p>
           </div>
@@ -115,7 +121,8 @@ export default function OrderTrackingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
             {/* Left Column - Order Status & Details */}
             <div className="lg:col-span-2 min-w-0 space-y-6 sm:space-y-8">
-              <OrderStatus status={orderData.status} />
+              {liveOrder && <PaymentPanel order={liveOrder} bank={bank} onChange={refresh} />}
+              <OrderStatus status={orderData.status} type={orderData.type} times={orderData.statusTimes} />
               <OrderDetails
                 orderId={orderData.orderId}
                 items={orderData.items}
@@ -125,7 +132,17 @@ export default function OrderTrackingPage() {
 
             {/* Right Column - Order Summary */}
             <div className="min-w-0 space-y-6 sm:space-y-8">
+              {liveOrder && !isDelivered && (
+                <QrPass
+                  code={liveOrder.orderId}
+                  path={`/orders/${liveOrder.orderId}`}
+                  title={isDineIn ? `Your order for Table ${liveOrder.tableNumber}` : "Your order code"}
+                  hint={isDineIn ? "Show this to staff when you pay." : "Show this to the rider when your food arrives."}
+                />
+              )}
               <OrderSummary
+                tableNumber={orderData.tableNumber}
+                paymentStatus={orderData.paymentStatus}
                 deliveryAddress={orderData.deliveryAddress}
                 paymentMethod={orderData.paymentMethod}
                 pricing={orderData.pricing}
@@ -150,13 +167,14 @@ export default function OrderTrackingPage() {
                     </div>
                   </a>
 
-                  <button
+                  <Link
+                    href="/contact"
                     className="w-full flex items-center justify-center gap-2 py-3 rounded-lg font-semibold text-sm text-white transition-all hover:opacity-90"
                     style={{ background: "var(--red)" }}
                   >
                     <MessageCircle className="w-4 h-4" />
-                    Chat with Support
-                  </button>
+                    Send Us a Message
+                  </Link>
                 </div>
               </div>
             </div>

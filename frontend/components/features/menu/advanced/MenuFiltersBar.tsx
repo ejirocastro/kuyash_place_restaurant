@@ -13,11 +13,9 @@ interface MenuFiltersBarProps {
 }
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
-  { value: "popular", label: "Most Popular" },
+  { value: "popular", label: "Menu Order" },
   { value: "price-low", label: "Price: Low to High" },
   { value: "price-high", label: "Price: High to Low" },
-  { value: "rating", label: "Highest Rated" },
-  { value: "newest", label: "Newest First" },
 ];
 
 export default function MenuFiltersBar({

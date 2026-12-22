@@ -11,11 +11,12 @@ import {
   MenuFiltersModal,
 } from "@/components/features/menu/advanced";
 import { PRICE_RANGES, inPriceRange, type PriceRangeId } from "@/components/features/menu/advanced/MenuFiltersModal";
+import TableBanner from "@/components/features/table/TableBanner";
 import { MENU_CATEGORIES, MENU_ITEMS, menuItemId, menuItemPrice } from "@/lib/data/menu";
 import type { MenuItem } from "@/lib/types";
 
 export type ViewMode = "grid" | "list" | "compact";
-export type SortOption = "popular" | "price-low" | "price-high" | "rating" | "newest";
+export type SortOption = "popular" | "price-low" | "price-high";
 
 export interface MenuFilters {
   search: string;
@@ -95,10 +96,6 @@ export default function MenuPage() {
           return menuItemPrice(a) - menuItemPrice(b);
         case "price-high":
           return menuItemPrice(b) - menuItemPrice(a);
-        case "rating":
-          return 0; // Mock: all have same rating
-        case "newest":
-          return 0; // Mock: no date property
         default:
           return 0;
       }
@@ -130,6 +127,8 @@ export default function MenuPage() {
         <MenuHero totalItems={allItems.length} />
 
         <div className="container-custom">
+          <TableBanner />
+
           {/* Categories Horizontal Scroll */}
           <MenuCategoriesScroll
             categories={MENU_CATEGORIES}

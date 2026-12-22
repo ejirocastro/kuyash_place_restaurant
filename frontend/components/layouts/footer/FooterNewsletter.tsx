@@ -1,9 +1,25 @@
 "use client";
 
 import { useState } from "react";
+import { api, endpoints, errorMessage } from "@/lib/api";
 
 export default function FooterNewsletter() {
   const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
+
+  const subscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSending(true);
+    try {
+      await api(endpoints.enquiries, { body: { kind: "newsletter", name: "Newsletter sign-up", email, details: {} } });
+      setEmail("");
+      setMessage("Thanks! You're on the list.");
+    } catch (err) {
+      setMessage(errorMessage(err));
+    }
+    setSending(false);
+  };
 
   return (
     <div>
@@ -14,7 +30,7 @@ export default function FooterNewsletter() {
         Get exclusive offers, new menu drops and special events delivered to your inbox.
       </p>
       <form
-        onSubmit={(e) => { e.preventDefault(); setEmail(""); }}
+        onSubmit={subscribe}
         className="flex flex-col gap-3"
       >
         <label htmlFor="footer-newsletter-email" className="sr-only">
@@ -32,10 +48,12 @@ export default function FooterNewsletter() {
         />
         <button
           type="submit"
-          className="w-full py-3 rounded-xl text-sm font-bold text-white transition-all duration-200 bg-red hover:opacity-90 hover:scale-[1.02] active:scale-95"
+          disabled={sending}
+          className="disabled:opacity-60 w-full py-3 rounded-xl text-sm font-bold text-white transition-all duration-200 bg-red hover:opacity-90 hover:scale-[1.02] active:scale-95"
         >
           Subscribe
         </button>
+        <p role="status" className="text-sm text-white/70 empty:hidden">{message}</p>
       </form>
     </div>
   );

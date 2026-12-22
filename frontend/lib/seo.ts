@@ -4,7 +4,7 @@ import type { Metadata } from "next";
  * Public site URL, used for canonical links, Open Graph URLs and JSON-LD.
  * Set NEXT_PUBLIC_SITE_URL in the deployment environment (e.g. https://kuyashplace.com).
  */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 
 export const SITE_NAME = "Kuyash Place";
 export const SITE_TAGLINE = "Tastefully Classy";

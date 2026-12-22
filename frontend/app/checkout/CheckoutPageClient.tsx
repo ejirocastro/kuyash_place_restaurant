@@ -4,30 +4,36 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useCartStore } from "@/lib/store/cartStore";
 import { useOrderHistoryStore, type HistoricalOrder } from "@/lib/store/orderHistoryStore";
+import { useTableStore } from "@/lib/store/tableStore";
+import { api, endpoints, errorMessage } from "@/lib/api";
 import { usePromoStore } from "@/lib/store/promoStore";
 import {
   CheckoutProgress,
   DeliveryStep,
+  DineInStep,
   PaymentStep,
   ReviewStep,
 } from "@/components/features/checkout";
 import type { DeliveryData } from "@/components/features/checkout/DeliveryStep";
-import type { PaymentData } from "@/components/features/checkout/PaymentStep";
+import type { PaymentData, PaymentMethod } from "@/components/features/checkout/PaymentStep";
 
-const STEPS = [
-  { number: 1, label: "Delivery" },
-  { number: 2, label: "Payment" },
-  { number: 3, label: "Review" },
-];
+// crypto.randomUUID only exists on https pages, so build the key by hand
+const randomKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 
-export default function CheckoutPage() {
+export default function CheckoutPage({ paymentMethods }: { paymentMethods: PaymentMethod[] }) {
   const router = useRouter();
   const { items, clearCart } = useCartStore();
   const { addOrder } = useOrderHistoryStore();
-  const { removePromo } = usePromoStore();
+  const { appliedPromo, removePromo } = usePromoStore();
+  const table = useTableStore((s) => s.table);
+  const orderType = table ? "dine_in" : "delivery";
   const [currentStep, setCurrentStep] = useState(1);
   const [deliveryData, setDeliveryData] = useState<DeliveryData | null>(null);
   const [paymentData, setPaymentData] = useState<PaymentData | null>(null);
+  const [placing, setPlacing] = useState(false);
+  const [error, setError] = useState("");
+  // The same key is sent on every retry, so a double tap or lost reply can't place two orders
+  const [clientKey] = useState(randomKey);
   // Set once an order is placed, so emptying the cart doesn't trigger the empty-cart redirect
   const orderPlaced = useRef(false);
 
@@ -49,15 +55,48 @@ export default function CheckoutPage() {
     setCurrentStep(3);
   };
 
-  const handleConfirmOrder = (order: HistoricalOrder) => {
-    // TODO: send the order to the backend and process payment before saving locally
-    orderPlaced.current = true;
-    addOrder(order);
-    clearCart();
-    removePromo();
-    // replace, so Back from the tracking page doesn't return to an empty checkout
-    router.replace(`/orders/${order.orderId}`);
+  const handleConfirmOrder = async () => {
+    if (!deliveryData || !paymentData || placing) return;
+    setPlacing(true);
+    setError("");
+    try {
+      const { deliveryNotes, ...contact } = deliveryData;
+      const { order } = await api<{ order: HistoricalOrder }>(endpoints.orders, {
+        body: {
+          clientKey,
+          type: orderType,
+          tableCode: table?.code,
+          items: items.map(({ id, quantity }) => ({ id, quantity })),
+          promoCode: appliedPromo?.code,
+          paymentMethod: paymentData.method,
+          customer: { ...contact, email: paymentData.email ?? "", notes: deliveryNotes ?? "" },
+        },
+      });
+      orderPlaced.current = true;
+      addOrder(order);
+      clearCart();
+      removePromo();
+      if (order.paymentMethod === "card") {
+        // If Paystack can't be reached, the order page offers "Pay now" instead
+        const payment = await api<{ url?: string }>(endpoints.orderPayments(order.orderId), { body: {} }).catch(() => null);
+        if (payment?.url) {
+          window.location.assign(payment.url);
+          return;
+        }
+      }
+      // replace, so Back from the tracking page doesn't return to an empty checkout
+      router.replace(`/orders/${order.orderId}`);
+    } catch (err) {
+      setError(errorMessage(err));
+      setPlacing(false);
+    }
   };
+
+  const steps = [
+    { number: 1, label: table ? "Your Table" : "Delivery" },
+    { number: 2, label: "Payment" },
+    { number: 3, label: "Review" },
+  ];
 
   if (items.length === 0) {
     return null; // Will redirect
@@ -81,13 +120,18 @@ export default function CheckoutPage() {
           </div>
 
           {/* Progress Indicator */}
-          <CheckoutProgress currentStep={currentStep} steps={STEPS} />
+          <CheckoutProgress currentStep={currentStep} steps={steps} />
 
           {/* Step Content */}
-          {currentStep === 1 && <DeliveryStep onNext={handleDeliveryNext} />}
+          {currentStep === 1 && (table
+            ? <DineInStep tableNumber={table.number} initial={deliveryData} onNext={handleDeliveryNext} />
+            : <DeliveryStep initial={deliveryData} onNext={handleDeliveryNext} />)}
 
-          {currentStep === 2 && paymentData === null && (
+          {currentStep === 2 && (
             <PaymentStep
+              methods={paymentMethods}
+              orderType={orderType}
+              initial={paymentData}
               onNext={handlePaymentNext}
               onBack={() => setCurrentStep(1)}
             />
@@ -97,6 +141,9 @@ export default function CheckoutPage() {
             <ReviewStep
               deliveryData={deliveryData}
               paymentData={paymentData}
+              tableNumber={table?.number}
+              placing={placing}
+              error={error}
               onBack={() => setCurrentStep(2)}
               onConfirm={handleConfirmOrder}
             />

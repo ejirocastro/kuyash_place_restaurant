@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Send, CheckCircle } from "lucide-react";
+import { api, endpoints, errorMessage } from "@/lib/api";
 
 export default function ContactForm() {
   const [formData, setFormData] = useState({
@@ -13,11 +14,26 @@ export default function ContactForm() {
     reason: "general" as "general" | "reservation" | "catering" | "feedback" | "partnership",
   });
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 3000);
+    setSending(true);
+    setError("");
+    try {
+      const { name, email, phone, subject, message, reason } = formData;
+      await api(endpoints.enquiries, {
+        body: { kind: "contact", name, email, phone, details: { About: reason, ...(subject && { Subject: subject }), Message: message } },
+      });
+      setFormData({ ...formData, subject: "", message: "" });
+      setSubmitted(true);
+      setTimeout(() => setSubmitted(false), 5000);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -134,10 +150,13 @@ export default function ContactForm() {
           />
         </div>
 
+        {error && <p role="alert" className="text-sm font-semibold" style={{ color: "var(--red-dark)" }}>{error}</p>}
+
         {/* Submit Button */}
         <button
           type="submit"
-          className="w-full px-6 py-3 rounded-lg font-bold flex items-center justify-center gap-2 transition-all hover:opacity-90"
+          disabled={sending}
+          className="disabled:opacity-60 w-full px-6 py-3 rounded-lg font-bold flex items-center justify-center gap-2 transition-all hover:opacity-90"
           style={{ background: "var(--red)", color: "white" }}
         >
           {submitted ? (
@@ -148,7 +167,7 @@ export default function ContactForm() {
           ) : (
             <>
               <Send className="w-5 h-5" />
-              Send Message
+              {sending ? "Sending…" : "Send Message"}
             </>
           )}
         </button>

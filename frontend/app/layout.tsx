@@ -6,6 +6,7 @@ import { SITE_NAME, SITE_URL } from "@/lib/seo";
 import Navbar from "@/components/layouts/navbar/Navbar";
 import Footer from "@/components/layouts/footer";
 import ChatButton from "@/components/features/chat/ChatButton";
+import HideForStaff from "@/components/layouts/HideForStaff";
 
 // Two families only: Inter for text, Playfair Display for headings. Both preload,
 // since body copy and the hero headline render in them on first paint.
@@ -48,10 +49,12 @@ export default function RootLayout({
   return (
     <html lang="en" className={cn("h-full", "antialiased", inter.variable, playfair.variable, "font-sans")}>
       <body className="min-h-full flex flex-col font-sans">
-        <Navbar />
+        <HideForStaff><Navbar /></HideForStaff>
         {children}
-        <Footer />
-        <ChatButton />
+        <HideForStaff>
+          <Footer />
+          <ChatButton />
+        </HideForStaff>
       </body>
     </html>
   );

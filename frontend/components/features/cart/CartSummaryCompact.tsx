@@ -5,10 +5,12 @@ import Link from "next/link";
 import { Tag, X, Check, ShoppingBag, Truck, Clock } from "lucide-react";
 import { useCartStore } from "@/lib/store/cartStore";
 import { usePromoStore } from "@/lib/store/promoStore";
+import { useTableStore } from "@/lib/store/tableStore";
+import { priceOrder } from "@/lib/pricing";
 
 export default function CartSummaryCompact() {
   const { getTotalPrice, getTotalItems } = useCartStore();
-  const { appliedPromo, applyPromo, removePromo, calculateDiscount, initializePromos, availablePromos } = usePromoStore();
+  const { appliedPromo, applyPromo, removePromo, initializePromos, availablePromos } = usePromoStore();
 
   const [promoCode, setPromoCode] = useState("");
   const [promoMessage, setPromoMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -18,11 +20,8 @@ export default function CartSummaryCompact() {
     initializePromos();
   }, [initializePromos]);
 
-  const subtotal = getTotalPrice();
-  const discount = calculateDiscount(subtotal);
-  const deliveryFee = appliedPromo?.type === "freeDelivery" ? 0 : subtotal > 0 ? 5.00 : 0;
-  const tax = (subtotal - discount) * 0.075;
-  const total = subtotal - discount + deliveryFee + tax;
+  const dineIn = useTableStore((s) => s.table !== null);
+  const { subtotal, discount, deliveryFee, tax, total } = priceOrder(getTotalPrice(), appliedPromo, dineIn ? "dine_in" : "delivery");
 
   const handleApplyPromo = () => {
     if (!promoCode.trim()) {
@@ -43,7 +42,7 @@ export default function CartSummaryCompact() {
   return (
     <div className="lg:sticky lg:top-28 space-y-4">
       {/* Quick Info Cards */}
-      <div className="grid grid-cols-2 gap-3">
+      {!dineIn && <div className="grid grid-cols-2 gap-3">
         <div className="bg-white rounded-lg border p-3 text-center" style={{ borderColor: "var(--gray-mid)" }}>
           <Truck className="w-5 h-5 mx-auto mb-1" style={{ color: "var(--red)" }} />
           <p className="text-xs font-bold" style={{ color: "var(--black)" }}>Free Delivery</p>
@@ -54,7 +53,7 @@ export default function CartSummaryCompact() {
           <p className="text-xs font-bold" style={{ color: "var(--black)" }}>30-45 mins</p>
           <p className="text-[10px]" style={{ color: "var(--text-muted)" }}>delivery time</p>
         </div>
-      </div>
+      </div>}
 
       {/* Main Summary */}
       <div className="bg-white rounded-xl border p-4 sm:p-5" style={{ borderColor: "var(--gray-mid)" }}>
@@ -157,12 +156,14 @@ export default function CartSummaryCompact() {
             </div>
           )}
 
-          <div className="flex justify-between text-xs">
-            <span style={{ color: "var(--text-muted)" }}>Delivery</span>
-            <span className="font-semibold" style={{ color: deliveryFee > 0 ? "var(--black)" : "var(--red)" }}>
-              {deliveryFee > 0 ? `₦${deliveryFee.toFixed(2)}` : "FREE"}
-            </span>
-          </div>
+          {!dineIn && (
+            <div className="flex justify-between text-xs">
+              <span style={{ color: "var(--text-muted)" }}>Delivery</span>
+              <span className="font-semibold" style={{ color: deliveryFee > 0 ? "var(--black)" : "var(--red)" }}>
+                {deliveryFee > 0 ? `₦${deliveryFee.toFixed(2)}` : "FREE"}
+              </span>
+            </div>
+          )}
 
           <div className="flex justify-between text-xs">
             <span style={{ color: "var(--text-muted)" }}>Tax</span>

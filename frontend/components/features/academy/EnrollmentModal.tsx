@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { X, Calendar, Clock, Users, CheckCircle, CreditCard } from "lucide-react";
+import { api, endpoints, errorMessage } from "@/lib/api";
 import type { Course } from "@/app/academy/AcademyPageClient";
 
 interface EnrollmentModalProps {
@@ -20,9 +21,25 @@ export default function EnrollmentModal({ course, onClose }: EnrollmentModalProp
     paymentMethod: "card" as "card" | "transfer" | "installment",
   });
 
-  const handleSubmit = () => {
-    alert("Enrollment submitted successfully!");
-    onClose();
+  const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
+  const [error, setError] = useState("");
+
+  const handleSubmit = async () => {
+    setStatus("sending");
+    setError("");
+    try {
+      const { name, email, phone, experience, startDate, paymentMethod } = formData;
+      await api(endpoints.enquiries, {
+        body: {
+          kind: "academy", name, email, phone,
+          details: { Course: course.title, Experience: experience, "Preferred start": startDate, "Wants to pay by": paymentMethod },
+        },
+      });
+      setStatus("sent");
+    } catch (err) {
+      setError(errorMessage(err));
+      setStatus("idle");
+    }
   };
 
   return (
@@ -51,7 +68,16 @@ export default function EnrollmentModal({ course, onClose }: EnrollmentModalProp
           </button>
         </div>
 
-        <div className="p-4 sm:p-6">
+        {status === "sent" ? (
+          <div className="p-8 sm:p-12 text-center" role="status">
+            <CheckCircle className="w-12 h-12 mx-auto mb-4" style={{ color: "#10b981" }} />
+            <h3 className="font-black text-xl mb-2" style={{ fontFamily: "var(--font-playfair)", color: "var(--black)" }}>We&apos;ve got your enrollment</h3>
+            <p className="text-sm mb-6" style={{ color: "var(--text-muted)" }}>
+              We&apos;ll contact you to confirm your place and arrange payment. Nothing has been charged.
+            </p>
+            <button onClick={onClose} className="px-8 py-3 rounded-lg font-bold text-white" style={{ background: "var(--red)" }}>Done</button>
+          </div>
+        ) : <div className="p-4 sm:p-6">
           {/* Progress */}
           <div className="flex items-center gap-3 mb-6">
             <div
@@ -210,6 +236,8 @@ export default function EnrollmentModal({ course, onClose }: EnrollmentModalProp
             </div>
           )}
 
+          {error && <p role="alert" className="mt-4 text-sm font-semibold" style={{ color: "var(--red-dark)" }}>{error}</p>}
+
           {/* Actions */}
           <div className="flex gap-3 mt-6">
             {step === 2 && (
@@ -223,14 +251,14 @@ export default function EnrollmentModal({ course, onClose }: EnrollmentModalProp
             )}
             <button
               onClick={() => (step === 1 ? setStep(2) : handleSubmit())}
-              disabled={step === 1 && (!formData.name || !formData.email || !formData.phone)}
+              disabled={status === "sending" || (step === 1 && (!formData.name || !formData.email || !formData.phone))}
               className="flex-1 px-6 py-3 rounded-lg font-bold transition-all disabled:opacity-40"
               style={{ background: "var(--red)", color: "white" }}
             >
-              {step === 1 ? "Continue to Payment" : "Complete Enrollment"}
+              {step === 1 ? "Continue to Payment" : status === "sending" ? "Sending…" : "Complete Enrollment"}
             </button>
           </div>
-        </div>
+        </div>}
       </div>
     </div>
   );

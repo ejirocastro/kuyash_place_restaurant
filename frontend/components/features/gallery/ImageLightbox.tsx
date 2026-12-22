@@ -1,6 +1,7 @@
 "use client";
 
-import { X, ChevronLeft, ChevronRight, Heart, Share2, Download, ZoomIn, ZoomOut } from "lucide-react";
+import { shareLink } from "@/lib/share";
+import { X, ChevronLeft, ChevronRight, Heart, Share2, ZoomIn, ZoomOut } from "lucide-react";
 import type { GalleryImage } from "@/app/gallery/GalleryPageClient";
 import { useEffect, useState } from "react";
 
@@ -143,18 +144,14 @@ export default function ImageLightbox({ image, allImages, onClose, onNavigate }:
                 <Heart className={`w-5 h-5 ${isFavorite ? "fill-white" : ""}`} />
               </button>
               <button
-                onClick={() => alert("Share functionality")}
+                onClick={async () => {
+                  if (await shareLink("Kuyash Place gallery", "/gallery")) alert("Link copied");
+                }}
+                aria-label="Share"
                 className="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:scale-110"
                 style={{ background: "var(--gray-light)", color: "var(--black)" }}
               >
                 <Share2 className="w-5 h-5" />
-              </button>
-              <button
-                onClick={() => alert("Download functionality")}
-                className="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:scale-110"
-                style={{ background: "var(--gray-light)", color: "var(--black)" }}
-              >
-                <Download className="w-5 h-5" />
               </button>
             </div>
           </div>

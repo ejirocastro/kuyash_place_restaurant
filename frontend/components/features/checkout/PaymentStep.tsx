@@ -2,42 +2,50 @@
 
 import { useState } from "react";
 import { CreditCard, Wallet, Banknote } from "lucide-react";
+import type { OrderType } from "@/lib/pricing";
+import type { HistoricalOrder } from "@/lib/store/orderHistoryStore";
+
+export type PaymentMethod = HistoricalOrder["paymentMethod"];
 
 interface PaymentStepProps {
+  /** Only the methods the restaurant has set up */
+  methods: PaymentMethod[];
+  orderType: OrderType;
+  initial: PaymentData | null;
   onNext: (data: PaymentData) => void;
   onBack: () => void;
 }
 
 export interface PaymentData {
-  method: "card" | "transfer" | "cash";
-  cardNumber?: string;
-  cardName?: string;
-  cardExpiry?: string;
-  cardCvv?: string;
+  method: PaymentMethod;
+  /** Card payments only: Paystack sends the receipt here */
+  email?: string;
 }
 
-export default function PaymentStep({ onNext, onBack }: PaymentStepProps) {
-  const [paymentMethod, setPaymentMethod] = useState<"card" | "transfer" | "cash">("card");
-  const [cardData, setCardData] = useState({
-    cardNumber: "",
-    cardName: "",
-    cardExpiry: "",
-    cardCvv: "",
-  });
+const ICONS = { card: CreditCard, transfer: Wallet, cash: Banknote };
+
+export function paymentLabel(method: PaymentMethod, orderType: OrderType = "delivery"): string {
+  if (method === "card") return "Credit/Debit Card";
+  if (method === "transfer") return "Bank Transfer";
+  return orderType === "dine_in" ? "Pay at the Restaurant" : "Cash on Delivery";
+}
+
+export default function PaymentStep({ methods, orderType, initial, onNext, onBack }: PaymentStepProps) {
+  const [method, setMethod] = useState<PaymentMethod>(initial?.method ?? methods[0]);
+  const [email, setEmail] = useState(initial?.email ?? "");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onNext({
-      method: paymentMethod,
-      ...cardData,
-    });
+    onNext(method === "card" ? { method, email } : { method });
   };
 
-  const paymentMethods = [
-    { id: "card", label: "Credit/Debit Card", icon: CreditCard },
-    { id: "transfer", label: "Bank Transfer", icon: Wallet },
-    { id: "cash", label: "Cash on Delivery", icon: Banknote },
-  ];
+  const info = {
+    card: ["You'll pay on Paystack's secure page after placing your order.", "We never see or store your card details."],
+    transfer: ["You'll see our bank details as soon as you place your order.", "Please complete payment within 24 hours to confirm your order."],
+    cash: orderType === "dine_in"
+      ? ["Pay a member of staff when you're ready.", "Show them the QR code on your order page."]
+      : ["Pay with cash when your order is delivered.", "Please have the exact amount ready for the delivery rider."],
+  }[method];
 
   return (
     <form onSubmit={handleSubmit} className="max-w-2xl mx-auto">
@@ -46,17 +54,16 @@ export default function PaymentStep({ onNext, onBack }: PaymentStepProps) {
           Payment Method
         </h2>
 
-        {/* Payment Method Selection */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-          {paymentMethods.map((method) => {
-            const Icon = method.icon;
-            const isSelected = paymentMethod === method.id;
-
+        <div className={`grid grid-cols-1 gap-4 mb-6 ${methods.length === 3 ? "sm:grid-cols-3" : methods.length === 2 ? "sm:grid-cols-2" : ""}`}>
+          {methods.map((id) => {
+            const Icon = ICONS[id];
+            const isSelected = method === id;
             return (
               <button
-                key={method.id}
+                key={id}
                 type="button"
-                onClick={() => setPaymentMethod(method.id as typeof paymentMethod)}
+                aria-pressed={isSelected}
+                onClick={() => setMethod(id)}
                 className="p-4 rounded-lg border-2 transition-all hover:scale-105 active:scale-95"
                 style={{
                   borderColor: isSelected ? "var(--red)" : "var(--gray-mid)",
@@ -65,106 +72,29 @@ export default function PaymentStep({ onNext, onBack }: PaymentStepProps) {
               >
                 <Icon className="w-6 h-6 mx-auto mb-2" style={{ color: isSelected ? "var(--red)" : "var(--text-muted)" }} />
                 <p className="text-sm font-semibold" style={{ color: isSelected ? "var(--red)" : "var(--black)" }}>
-                  {method.label}
+                  {paymentLabel(id, orderType)}
                 </p>
               </button>
             );
           })}
         </div>
 
-        {/* Card Details Form */}
-        {paymentMethod === "card" && (
-          <div className="space-y-4">
-            <div>
-              <label className="text-sm font-semibold mb-2 block" style={{ color: "var(--black)" }}>
-                Card Number
-              </label>
-              <input
-                type="text"
-                required
-                value={cardData.cardNumber}
-                onChange={(e) => setCardData({ ...cardData, cardNumber: e.target.value })}
-                placeholder="1234 5678 9012 3456"
-                maxLength={19}
-                className="w-full px-4 py-3 rounded-lg border outline-none transition-colors focus:border-red-500"
-                style={{ borderColor: "var(--gray-mid)" }}
-              />
-            </div>
-
-            <div>
-              <label className="text-sm font-semibold mb-2 block" style={{ color: "var(--black)" }}>
-                Cardholder Name
-              </label>
-              <input
-                type="text"
-                required
-                value={cardData.cardName}
-                onChange={(e) => setCardData({ ...cardData, cardName: e.target.value })}
-                placeholder="John Doe"
-                className="w-full px-4 py-3 rounded-lg border outline-none transition-colors focus:border-red-500"
-                style={{ borderColor: "var(--gray-mid)" }}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="text-sm font-semibold mb-2 block" style={{ color: "var(--black)" }}>
-                  Expiry Date
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={cardData.cardExpiry}
-                  onChange={(e) => setCardData({ ...cardData, cardExpiry: e.target.value })}
-                  placeholder="MM/YY"
-                  maxLength={5}
-                  className="w-full px-4 py-3 rounded-lg border outline-none transition-colors focus:border-red-500"
-                  style={{ borderColor: "var(--gray-mid)" }}
-                />
-              </div>
-
-              <div>
-                <label className="text-sm font-semibold mb-2 block" style={{ color: "var(--black)" }}>
-                  CVV
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={cardData.cardCvv}
-                  onChange={(e) => setCardData({ ...cardData, cardCvv: e.target.value })}
-                  placeholder="123"
-                  maxLength={4}
-                  className="w-full px-4 py-3 rounded-lg border outline-none transition-colors focus:border-red-500"
-                  style={{ borderColor: "var(--gray-mid)" }}
-                />
-              </div>
-            </div>
+        {method === "card" && (
+          <div className="mb-4">
+            <label htmlFor="pay-email" className="text-sm font-semibold mb-2 block" style={{ color: "var(--black)" }}>
+              Email for Your Receipt
+            </label>
+            <input id="pay-email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="w-full px-4 py-3 rounded-lg border outline-none transition-colors focus:border-red-500"
+              style={{ borderColor: "var(--gray-mid)" }} />
           </div>
         )}
 
-        {/* Bank Transfer Info */}
-        {paymentMethod === "transfer" && (
-          <div className="p-4 rounded-lg" style={{ background: "var(--off-white)" }}>
-            <p className="text-sm mb-2" style={{ color: "var(--text-muted)" }}>
-              You will receive bank transfer details after placing your order.
-            </p>
-            <p className="text-xs font-semibold" style={{ color: "var(--black)" }}>
-              Please complete payment within 24 hours to confirm your order.
-            </p>
-          </div>
-        )}
-
-        {/* Cash on Delivery Info */}
-        {paymentMethod === "cash" && (
-          <div className="p-4 rounded-lg" style={{ background: "var(--off-white)" }}>
-            <p className="text-sm mb-2" style={{ color: "var(--text-muted)" }}>
-              Pay with cash when your order is delivered.
-            </p>
-            <p className="text-xs font-semibold" style={{ color: "var(--black)" }}>
-              Please have the exact amount ready for the delivery rider.
-            </p>
-          </div>
-        )}
+        <div className="p-4 rounded-lg" style={{ background: "var(--off-white)" }}>
+          <p className="text-sm mb-2" style={{ color: "var(--text-muted)" }}>{info[0]}</p>
+          <p className="text-xs font-semibold" style={{ color: "var(--black)" }}>{info[1]}</p>
+        </div>
 
         {/* Action Buttons */}
         <div className="flex flex-col-reverse sm:flex-row gap-3 sm:gap-4 mt-6">

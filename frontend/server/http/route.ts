@@ -1,0 +1,42 @@
+import "server-only";
+import { TooManyRequestsError } from "@/server/core/errors";
+import { services } from "@/server/container";
+import type { RateLimitRule } from "@/server/infrastructure/rate-limit/rate-limiter";
+import { requireStaffSession } from "@/server/modules/staff/staff-session";
+import { callerAddress } from "./request";
+import { errorResponse } from "./responses";
+
+export interface RoutePolicy {
+  /** Who may call it. Staff routes need a signed-in member of staff. */
+  access: "public" | "staff";
+  rateLimit?: RateLimitRule;
+}
+
+export interface RouteInput<P> {
+  request: Request;
+  params: P;
+}
+
+type Params = Record<string, string>;
+
+/**
+ * Builds a Next.js route handler that runs every request through the same steps:
+ * rate limit → access check → handler, with any error turned into a JSON response.
+ * Route files stay one line; the work happens in each module's controller.
+ */
+export function route<P extends Params = Params>(
+  policy: RoutePolicy,
+  handler: (input: RouteInput<P>) => Promise<Response>
+) {
+  return async (request: Request, context: { params: Promise<P> }): Promise<Response> => {
+    try {
+      if (policy.rateLimit && !(await services().rateLimiter.consume(policy.rateLimit, callerAddress(request)))) {
+        throw new TooManyRequestsError("Too many attempts. Please wait a few minutes and try again.");
+      }
+      if (policy.access === "staff") await requireStaffSession();
+      return await handler({ request, params: await context.params });
+    } catch (err) {
+      return errorResponse(err);
+    }
+  };
+}

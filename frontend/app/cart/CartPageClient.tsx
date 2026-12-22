@@ -1,6 +1,7 @@
 "use client";
 
 import { useCartStore } from "@/lib/store/cartStore";
+import TableBanner from "@/components/features/table/TableBanner";
 import { CartItemCompact, CartSummaryCompact, EmptyCart, SavedForLater, RecommendedItems } from "@/components/features/cart";
 
 export default function CartPage() {
@@ -13,6 +14,7 @@ export default function CartPage() {
           <EmptyCart />
         ) : (
           <div className="container-custom">
+            <TableBanner />
             {/* Compact Header */}
             <div className="flex items-center justify-between mb-6">
               <div>

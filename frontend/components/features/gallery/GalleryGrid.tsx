@@ -1,5 +1,6 @@
 "use client";
 
+import { shareLink } from "@/lib/share";
 import { Eye, Heart, Share2 } from "lucide-react";
 import type { GalleryImage } from "@/app/gallery/GalleryPageClient";
 import { useState } from "react";
@@ -86,7 +87,7 @@ export default function GalleryGrid({ images, onImageClick }: GalleryGridProps) 
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      alert("Share functionality");
+                      shareLink("Kuyash Place gallery", "/gallery").then((copied) => copied && alert("Link copied"));
                     }}
                     className="px-3 py-1.5 rounded-lg font-bold text-xs flex items-center gap-1 transition-all"
                     style={{ background: "rgba(255,255,255,0.2)", color: "white" }}

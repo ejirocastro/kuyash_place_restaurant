@@ -4,6 +4,8 @@ import { useState } from "react";
 import { MapPin, Phone, User } from "lucide-react";
 
 interface DeliveryStepProps {
+  /** Earlier answers, when coming back to this step */
+  initial: DeliveryData | null;
   onNext: (data: DeliveryData) => void;
 }
 
@@ -17,8 +19,8 @@ export interface DeliveryData {
   deliveryNotes?: string;
 }
 
-export default function DeliveryStep({ onNext }: DeliveryStepProps) {
-  const [formData, setFormData] = useState<DeliveryData>({
+export default function DeliveryStep({ initial, onNext }: DeliveryStepProps) {
+  const [formData, setFormData] = useState<DeliveryData>(initial ?? {
     fullName: "",
     phone: "",
     address: "",
@@ -130,11 +132,10 @@ export default function DeliveryStep({ onNext }: DeliveryStepProps) {
 
             <div>
               <label className="text-sm font-semibold mb-2 block" style={{ color: "var(--black)" }}>
-                Zip Code
+                Postal Code (Optional)
               </label>
               <input
                 type="text"
-                required
                 value={formData.zipCode}
                 onChange={(e) => handleChange("zipCode", e.target.value)}
                 placeholder="100001"

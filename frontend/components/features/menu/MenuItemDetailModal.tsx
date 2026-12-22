@@ -4,6 +4,7 @@ import { useState } from "react";
 import { X, Plus, Minus, ShoppingCart, Heart, Share2 } from "lucide-react";
 import type { MenuItem } from "@/lib/types";
 import { cartLineFor, formatNaira, menuItemId } from "@/lib/data/menu";
+import { shareLink } from "@/lib/share";
 import { useCartStore } from "@/lib/store/cartStore";
 import { useWishlistStore } from "@/lib/store/wishlistStore";
 
@@ -87,7 +88,10 @@ export default function MenuItemDetailModal({ item, isOpen, onClose }: MenuItemD
               />
             </button>
             <button
-              onClick={() => alert("Share functionality")}
+              onClick={async () => {
+                if (await shareLink(`${item.name} at Kuyash Place`, `/menu?dish=${getItemId()}`)) alert("Link copied");
+              }}
+              aria-label="Share this dish"
               className="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:scale-110"
               style={{ background: "rgba(255,255,255,0.9)" }}
             >

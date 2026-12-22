@@ -2,42 +2,29 @@
 
 import Image from "next/image";
 import { useCartStore } from "@/lib/store/cartStore";
-import type { HistoricalOrder } from "@/lib/store/orderHistoryStore";
 import { usePromoStore } from "@/lib/store/promoStore";
+import { priceOrder } from "@/lib/pricing";
 import { IMAGES, type ImageKey } from "@/lib/assets/images";
 import type { DeliveryData } from "./DeliveryStep";
-import type { PaymentData } from "./PaymentStep";
+import { paymentLabel, type PaymentData } from "./PaymentStep";
 
 interface ReviewStepProps {
   deliveryData: DeliveryData;
   paymentData: PaymentData;
+  /** Set when ordering from a table instead of for delivery */
+  tableNumber?: number;
+  placing: boolean;
+  error: string;
   onBack: () => void;
-  /** Receives the finished order; the checkout page saves it, clears the cart and navigates */
-  onConfirm: (order: HistoricalOrder) => void;
+  onConfirm: () => void;
 }
 
-export default function ReviewStep({ deliveryData, paymentData, onBack, onConfirm }: ReviewStepProps) {
+export default function ReviewStep({ deliveryData, paymentData, tableNumber, placing, error, onBack, onConfirm }: ReviewStepProps) {
   const { items, getTotalPrice } = useCartStore();
-  const { calculateDiscount, appliedPromo } = usePromoStore();
+  const { appliedPromo } = usePromoStore();
 
-  const subtotal = getTotalPrice();
-  const discount = calculateDiscount(subtotal);
-  const deliveryFee = appliedPromo?.type === "freeDelivery" ? 0 : 5.00;
-  const tax = (subtotal - discount) * 0.075;
-  const total = subtotal - discount + deliveryFee + tax;
-
-  const getPaymentMethodLabel = () => {
-    switch (paymentData.method) {
-      case "card":
-        return "Credit/Debit Card";
-      case "transfer":
-        return "Bank Transfer";
-      case "cash":
-        return "Cash on Delivery";
-      default:
-        return "";
-    }
-  };
+  const orderType = tableNumber ? "dine_in" : "delivery";
+  const { subtotal, discount, deliveryFee, tax, total } = priceOrder(getTotalPrice(), appliedPromo, orderType);
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -96,12 +83,14 @@ export default function ReviewStep({ deliveryData, paymentData, onBack, onConfir
                   <span className="font-semibold" style={{ color: "var(--red)" }}>-₦{discount.toFixed(2)}</span>
                 </div>
               )}
-              <div className="flex justify-between text-sm">
-                <span style={{ color: "var(--text-muted)" }}>Delivery Fee</span>
-                <span className="font-semibold" style={{ color: "var(--black)" }}>
-                  {deliveryFee > 0 ? `₦${deliveryFee.toFixed(2)}` : <span style={{ color: "var(--red)" }}>Free</span>}
-                </span>
-              </div>
+              {!tableNumber && (
+                <div className="flex justify-between text-sm">
+                  <span style={{ color: "var(--text-muted)" }}>Delivery Fee</span>
+                  <span className="font-semibold" style={{ color: "var(--black)" }}>
+                    {deliveryFee > 0 ? `₦${deliveryFee.toFixed(2)}` : <span style={{ color: "var(--red)" }}>Free</span>}
+                  </span>
+                </div>
+              )}
               <div className="flex justify-between text-sm">
                 <span style={{ color: "var(--text-muted)" }}>Tax (7.5%)</span>
                 <span className="font-semibold" style={{ color: "var(--black)" }}>₦{tax.toFixed(2)}</span>
@@ -120,21 +109,27 @@ export default function ReviewStep({ deliveryData, paymentData, onBack, onConfir
             {/* Delivery Information */}
             <div>
               <h3 className="font-bold text-sm uppercase tracking-wide mb-3" style={{ color: "var(--black)" }}>
-                Delivery Address
+                {tableNumber ? `Table ${tableNumber}` : "Delivery Address"}
               </h3>
               <div className="p-4 rounded-lg space-y-2" style={{ background: "var(--off-white)" }}>
                 <p className="font-semibold text-sm" style={{ color: "var(--black)" }}>
                   {deliveryData.fullName}
                 </p>
-                <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-                  {deliveryData.phone}
-                </p>
-                <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-                  {deliveryData.address}
-                </p>
-                <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-                  {deliveryData.city}, {deliveryData.state} {deliveryData.zipCode}
-                </p>
+                {deliveryData.phone && (
+                  <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+                    {deliveryData.phone}
+                  </p>
+                )}
+                {!tableNumber && (
+                  <>
+                    <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+                      {deliveryData.address}
+                    </p>
+                    <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+                      {deliveryData.city}, {deliveryData.state} {deliveryData.zipCode}
+                    </p>
+                  </>
+                )}
                 {deliveryData.deliveryNotes && (
                   <p className="text-xs mt-2 pt-2" style={{ borderTop: `1px solid var(--gray-mid)`, color: "var(--text-muted)" }}>
                     Note: {deliveryData.deliveryNotes}
@@ -150,18 +145,18 @@ export default function ReviewStep({ deliveryData, paymentData, onBack, onConfir
               </h3>
               <div className="p-4 rounded-lg" style={{ background: "var(--off-white)" }}>
                 <p className="font-semibold text-sm" style={{ color: "var(--black)" }}>
-                  {getPaymentMethodLabel()}
+                  {paymentLabel(paymentData.method, orderType)}
                 </p>
-                {paymentData.method === "card" && paymentData.cardNumber && (
-                  <p className="text-sm mt-1" style={{ color: "var(--text-muted)" }}>
-                    •••• {paymentData.cardNumber.slice(-4)}
+                {paymentData.email && (
+                  <p className="text-sm mt-1 break-words" style={{ color: "var(--text-muted)" }}>
+                    Receipt to {paymentData.email}
                   </p>
                 )}
               </div>
             </div>
 
             {/* Estimated Delivery */}
-            <div>
+            {!tableNumber && <div>
               <h3 className="font-bold text-sm uppercase tracking-wide mb-3" style={{ color: "var(--black)" }}>
                 Estimated Delivery
               </h3>
@@ -173,15 +168,22 @@ export default function ReviewStep({ deliveryData, paymentData, onBack, onConfir
                   Your order will arrive fresh and hot!
                 </p>
               </div>
-            </div>
+            </div>}
           </div>
         </div>
+
+        {error && (
+          <p role="alert" className="mt-6 p-4 rounded-lg text-sm font-semibold" style={{ background: "rgba(217,4,41,0.06)", color: "var(--red-dark)" }}>
+            {error}
+          </p>
+        )}
 
         {/* Action Buttons */}
         <div className="flex flex-col-reverse sm:flex-row gap-3 sm:gap-4 mt-8">
           <button
             type="button"
             onClick={onBack}
+            disabled={placing}
             className="flex-1 px-6 py-3.5 rounded-full text-sm font-bold transition-all duration-200 hover:bg-gray-100"
             style={{ border: "2px solid var(--gray-mid)", color: "var(--black)" }}
           >
@@ -189,37 +191,12 @@ export default function ReviewStep({ deliveryData, paymentData, onBack, onConfir
           </button>
           <button
             type="button"
-            onClick={() => {
-              onConfirm({
-                orderId: `KYS-${Date.now().toString(36).toUpperCase()}`,
-                status: "confirmed",
-                orderDate: new Date().toISOString(),
-                items: items.map(item => ({
-                  id: item.id,
-                  name: item.name,
-                  description: item.description,
-                  price: item.price,
-                  quantity: item.quantity,
-                  imageKey: item.imageKey,
-                })),
-                deliveryAddress: deliveryData,
-                paymentMethod: paymentData.method,
-                pricing: {
-                  subtotal,
-                  deliveryFee,
-                  tax,
-                  discount,
-                  tip: 0,
-                  total,
-                },
-                promoCode: appliedPromo?.code,
-                deliveryOption: "standard",
-              });
-            }}
-            className="flex-1 px-6 py-3.5 rounded-full text-sm font-bold text-white transition-all duration-200 hover:opacity-90 hover:scale-[1.02] active:scale-95"
+            onClick={onConfirm}
+            disabled={placing}
+            className="disabled:opacity-60 flex-1 px-6 py-3.5 rounded-full text-sm font-bold text-white transition-all duration-200 hover:opacity-90 hover:scale-[1.02] active:scale-95"
             style={{ background: "var(--red)", boxShadow: "0 8px 28px rgba(217,4,41,0.35)" }}
           >
-            Confirm & Place Order
+            {placing ? "Placing your order…" : "Confirm & Place Order"}
           </button>
         </div>
       </div>

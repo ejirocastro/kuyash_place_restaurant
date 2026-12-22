@@ -1,18 +1,24 @@
 "use client";
 
-import { Check, Package, Truck, Home } from "lucide-react";
+import { Check, Package, Truck, Home, Utensils } from "lucide-react";
+import type { OrderType } from "@/lib/pricing";
+import type { HistoricalOrder } from "@/lib/store/orderHistoryStore";
 
 interface OrderStatusProps {
   status: "confirmed" | "preparing" | "ontheway" | "delivered";
+  type?: OrderType;
+  /** When each step happened; steps with no recorded time show none */
+  times?: HistoricalOrder["statusTimes"];
 }
 
-export default function OrderStatus({ status }: OrderStatusProps) {
+export default function OrderStatus({ status, type = "delivery", times }: OrderStatusProps) {
+  const dineIn = type === "dine_in";
   const statuses = [
     { id: "confirmed", label: "Order Confirmed", icon: Check },
     { id: "preparing", label: "Preparing", icon: Package },
-    { id: "ontheway", label: "On the Way", icon: Truck },
-    { id: "delivered", label: "Delivered", icon: Home },
-  ];
+    { id: "ontheway", label: dineIn ? "Coming to Your Table" : "On the Way", icon: dineIn ? Utensils : Truck },
+    { id: "delivered", label: dineIn ? "Served" : "Delivered", icon: dineIn ? Check : Home },
+  ] as const;
 
   const currentIndex = statuses.findIndex((s) => s.id === status);
 
@@ -53,15 +59,15 @@ export default function OrderStatus({ status }: OrderStatusProps) {
                   {step.label}
                 </p>
                 <p className="text-sm mt-1" style={{ color: "var(--text-muted)" }}>
-                  {isCurrent && getStatusMessage(status)}
+                  {isCurrent && getStatusMessage(status, dineIn)}
                   {isCompleted && !isCurrent && "✓ Completed"}
                 </p>
               </div>
 
               {/* Time */}
-              {isCompleted && (
+              {isCompleted && times?.[step.id] && (
                 <div className="text-xs font-semibold pt-2" style={{ color: "var(--text-muted)" }}>
-                  {getTimeForStatus(index)}
+                  {new Date(times[step.id]!).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
                 </div>
               )}
             </div>
@@ -70,7 +76,7 @@ export default function OrderStatus({ status }: OrderStatusProps) {
       </div>
 
       {/* Estimated Time */}
-      {status !== "delivered" && (
+      {status !== "delivered" && !dineIn && (
         <div className="mt-6 p-4 rounded-lg" style={{ background: "rgba(217,4,41,0.05)" }}>
           <p className="text-sm font-semibold" style={{ color: "var(--red)" }}>
             Estimated delivery: {getEstimatedTime(status)}
@@ -81,25 +87,19 @@ export default function OrderStatus({ status }: OrderStatusProps) {
   );
 }
 
-function getStatusMessage(status: string): string {
+function getStatusMessage(status: string, dineIn: boolean): string {
   switch (status) {
     case "confirmed":
       return "Your order has been confirmed and will be prepared shortly.";
     case "preparing":
       return "Our chefs are preparing your delicious meal with care.";
     case "ontheway":
-      return "Your order is on the way! Our rider will arrive soon.";
+      return dineIn ? "Your food is on its way to your table." : "Your order is on the way! Our rider will arrive soon.";
     case "delivered":
-      return "Your order has been delivered. Enjoy your meal!";
+      return dineIn ? "Enjoy your meal!" : "Your order has been delivered. Enjoy your meal!";
     default:
       return "";
   }
-}
-
-function getTimeForStatus(index: number): string {
-  const now = new Date();
-  now.setMinutes(now.getMinutes() - (3 - index) * 10);
-  return now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
 }
 
 function getEstimatedTime(status: string): string {

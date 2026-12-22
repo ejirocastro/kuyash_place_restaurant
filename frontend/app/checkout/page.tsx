@@ -1,4 +1,6 @@
+import { connection } from "next/server";
 import { pageMetadata } from "@/lib/seo";
+import { services } from "@/server/container";
 import CheckoutPageClient from "./CheckoutPageClient";
 
 export const metadata = pageMetadata({
@@ -8,6 +10,7 @@ export const metadata = pageMetadata({
   noIndex: true,
 });
 
-export default function Page() {
-  return <CheckoutPageClient />;
+export default async function Page() {
+  await connection(); // read the payment settings per request, not when the site is built
+  return <CheckoutPageClient paymentMethods={services().paymentOptions.available()} />;
 }

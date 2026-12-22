@@ -1,0 +1,86 @@
+import "server-only";
+import { findPromo, priceOrder } from "@/lib/pricing";
+import { NotFoundError, ValidationError } from "@/server/core/errors";
+import { ID_PREFIX, newPublicId, normalizeId } from "@/server/core/ids";
+import type { MenuCatalog } from "@/server/modules/catalog/menu-catalog";
+import type { PaymentOptions } from "@/server/modules/payments/payment-options";
+import type { TableCodeService } from "@/server/modules/tables/table-code.service";
+import type { ListScope, Order, OrderChange, OrderLine } from "./order.entity";
+import type { OrderRepository } from "./order.repository";
+import type { PlaceOrderInput } from "./order.schemas";
+
+const LIST_LIMITS: Record<ListScope, number> = { open: 200, archive: 100 };
+
+/** Placing and managing orders. Prices always come from the menu catalog, never the request. */
+export class OrderService {
+  constructor(
+    private readonly orders: OrderRepository,
+    private readonly catalog: MenuCatalog,
+    private readonly tables: TableCodeService,
+    private readonly paymentOptions: PaymentOptions,
+    private readonly now: () => Date = () => new Date()
+  ) {}
+
+  async place(input: PlaceOrderInput): Promise<Order> {
+    const tableNumber = input.type === "dine_in" ? this.tables.tableFor(input.tableCode) : null;
+    if (input.type === "dine_in" && tableNumber === null) {
+      throw new ValidationError("We couldn't recognise your table. Please scan the code on the table again.");
+    }
+    if (!this.paymentOptions.isAvailable(input.paymentMethod)) {
+      throw new ValidationError("That payment method isn't available right now. Please choose another.");
+    }
+    if (input.paymentMethod === "card" && !input.customer.email) {
+      throw new ValidationError("An email address is needed for card payments, for your receipt.");
+    }
+
+    const lines = this.priceLines(input.items);
+    const subtotal = lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
+    const promo = input.promoCode ? findPromo(input.promoCode) : undefined;
+    const now = this.now();
+
+    return this.orders.create({
+      id: newPublicId(ID_PREFIX.order),
+      clientKey: input.clientKey,
+      type: input.type,
+      tableNumber,
+      status: "confirmed",
+      statusHistory: { confirmed: now },
+      customer: input.customer,
+      lines,
+      pricing: priceOrder(subtotal, promo, input.type),
+      promoCode: promo?.code ?? null,
+      paymentMethod: input.paymentMethod,
+      paymentStatus: "unpaid",
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+
+  async get(id: string): Promise<Order> {
+    const order = await this.orders.findById(normalizeId(id));
+    if (!order) throw new NotFoundError("We couldn't find that order.");
+    return order;
+  }
+
+  list(scope: ListScope): Promise<Order[]> {
+    return this.orders.list(scope, LIST_LIMITS[scope]);
+  }
+
+  async update(id: string, change: OrderChange): Promise<Order> {
+    const order = await this.orders.update(normalizeId(id), change, this.now());
+    if (!order) throw new NotFoundError("We couldn't find that order.");
+    return order;
+  }
+
+  markPaid(id: string): Promise<Order> {
+    return this.update(id, { paymentStatus: "paid" });
+  }
+
+  private priceLines(items: PlaceOrderInput["items"]): OrderLine[] {
+    return items.map(({ id, quantity }) => {
+      const line = this.catalog.findLine(id);
+      if (!line) throw new ValidationError("Something in your cart is no longer on the menu. Please remove it and try again.");
+      return { ...line, quantity };
+    });
+  }
+}

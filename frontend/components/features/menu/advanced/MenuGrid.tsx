@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ShoppingCart, Heart, Check, Info, Plus } from "lucide-react";
 import { useCartStore } from "@/lib/store/cartStore";
 import DishImage from "@/components/ui/DishImage";
@@ -8,7 +8,7 @@ import { useWishlistStore } from "@/lib/store/wishlistStore";
 import type { MenuItem } from "@/lib/types";
 import type { ViewMode } from "@/app/menu/MenuPageClient";
 import MenuItemDetailModal from "../MenuItemDetailModal";
-import { cartLineFor, menuItemId } from "@/lib/data/menu";
+import { MENU_ITEMS, cartLineFor, menuItemId } from "@/lib/data/menu";
 
 interface MenuGridProps {
   items: MenuItem[];
@@ -24,6 +24,16 @@ export default function MenuGrid({ items, viewMode, selectedItems, onSelectItem 
   const isInWishlist = (id: string) => wishlistItems.some((i) => i.id === id);
   const [addedItems, setAddedItems] = useState<Set<string>>(new Set());
   const [detailItem, setDetailItem] = useState<MenuItem | null>(null);
+
+  // Shared links (/menu?dish=jollof-rice) open that dish
+  useEffect(() => {
+    const dish = new URLSearchParams(window.location.search).get("dish");
+    const shared = dish && Object.values(MENU_ITEMS).flat().find((i) => menuItemId(i) === dish);
+    if (!shared) return;
+    const timer = setTimeout(() => setDetailItem(shared));
+    window.history.replaceState(null, "", "/menu"); // so refreshing doesn't reopen it
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleAddToCart = (item: MenuItem, e: React.MouseEvent) => {
     e.stopPropagation();
