@@ -9,7 +9,7 @@ The only server code in `app/api/v1/` is one-line route files that hand each req
 app/api/v1/**/route.ts      HTTP entry points. One line each: export const POST = orderController.place
         │
 server/modules/<module>/    One folder per business area (accounts, orders, reservations, enquiries,
-        │                   payments, notifications, staff, staff-activity, tables, catalog, health), each split into:
+        │                   payments, notifications, menu, staff, staff-activity, tables, catalog, health), each split into:
         │   *.controller.ts     reads the request, calls the service, shapes the response
         │   *.schemas.ts        zod schemas for request bodies (input validation)
         │   *.service.ts        business rules; knows nothing about HTTP or MongoDB
@@ -21,7 +21,8 @@ server/modules/<module>/    One folder per business area (accounts, orders, rese
 server/http/                route() pipeline (rate limit → access check → handler → error mapping),
         │                   request parsing, responses, the table of rate limits
 server/infrastructure/      MongoDB connection and base repository, HMAC signing,
-        │                   MongoDB rate limiter, Paystack gateway, Resend email, scrypt passwords
+        │                   MongoDB rate limiter, Paystack gateway, Resend email, scrypt passwords,
+        │                   GridFS photo store, sharp image resizing
 server/events/              event bus: services announce what happened (order placed, paid, ...)
         │                   and listeners react, without the services knowing who listens
 server/core/                errors, ids, crypto helpers, shared validation rules
@@ -72,3 +73,24 @@ double-tapped order or a payment confirmed by both the webhook and the return pa
 The staff pages check every 10 seconds and show an alert, play a sound, count new items in the menu
 and refresh the open list. To alert in other ways later (SMS, push), add another listener in
 `container.ts`; the services don't change.
+
+## Menu
+
+`modules/menu` holds the live menu in MongoDB (`menu_categories`, `menu_dishes`). A new database
+starts with the menu in `lib/data/menu.ts`, loaded once. Staff edit it at `/staff/menu`:
+
+- Anyone signed in to the staff area can mark a dish sold out, for the rest of today (until midnight,
+  Lagos time) or until someone turns it back on.
+- Everything else (dishes, prices, sizes, photos, categories, order) needs the manager password
+  (`MANAGER_PASSWORD`), which unlocks editing for 4 hours in that browser. Requests are checked on
+  the server: the kitchen password gets 403 on every editing route.
+- Every change is logged in `menu_changes` (kept 90 days) and shown under "Recent changes".
+
+Orders are priced from the live menu at the moment they're placed and refuse sold-out, hidden or
+removed dishes. Dish ids never change when a dish is renamed, so carts and shared links keep working.
+Customers see changes within 5 seconds; their carts are brought up to date with the menu (new
+prices, sold-out dishes) on the cart and checkout pages.
+
+Photos are resized with sharp (at most 1200 px, WebP, all metadata including GPS removed) and
+kept in GridFS (`dish_photos`). Each upload gets a new address, so photos are cached for a year.
+Replacing or removing a photo deletes the old file.

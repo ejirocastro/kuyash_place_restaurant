@@ -25,6 +25,7 @@ export default function CartItemCompact({ item }: CartItemCompactProps) {
         description: item.description,
         price: `₦${item.price.toFixed(2)}`,
         imageKey: item.imageKey,
+        image: item.image,
       });
     }
     removeItem(item.id);
@@ -36,7 +37,7 @@ export default function CartItemCompact({ item }: CartItemCompactProps) {
     <div className="flex gap-3 sm:gap-4 p-2.5 sm:p-3 rounded-lg hover:bg-gray-50 transition-all" style={{ border: "1px solid var(--gray-mid)" }}>
       {/* Image */}
       <div className="shrink-0 w-18 h-18 sm:w-24 sm:h-24 rounded-lg overflow-hidden relative" style={{ background: "var(--cream)" }}>
-        <DishImage imageKey={item.imageKey} alt={item.name} sizes="96px" placeholderClassName="text-3xl" />
+        <DishImage imageKey={item.imageKey} src={item.image} alt={item.name} sizes="96px" placeholderClassName="text-3xl" />
       </div>
 
       {/* Details */}

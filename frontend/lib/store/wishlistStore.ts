@@ -7,6 +7,8 @@ export interface WishlistItem {
   description: string;
   price: string;
   imageKey?: string;
+  /** Staff-uploaded photo */
+  image?: string;
   addedAt: string;
 }
 

@@ -22,6 +22,7 @@ export default function WishlistPage() {
       description: item.description,
       price: priceValue,
       imageKey: item.imageKey,
+      image: item.image,
     });
 
     setAddedItems(prev => new Set(prev).add(item.id));
@@ -92,7 +93,7 @@ export default function WishlistPage() {
                 >
                   {/* Image */}
                   <div className="relative w-full" style={{ height: "160px", background: "var(--cream)" }}>
-                    <DishImage imageKey={item.imageKey} alt={item.name} sizes="(max-width: 640px) 100vw, 33vw" placeholderClassName="text-5xl" />
+                    <DishImage imageKey={item.imageKey} src={item.image} alt={item.name} sizes="(max-width: 640px) 100vw, 33vw" placeholderClassName="text-5xl" />
 
                     {/* Remove button */}
                     <button

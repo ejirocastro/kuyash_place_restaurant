@@ -2,6 +2,7 @@
 
 import { useCartStore } from "@/lib/store/cartStore";
 import TableBanner from "@/components/features/table/TableBanner";
+import MenuCheck from "@/components/features/cart/MenuCheck";
 import { CartItemCompact, CartSummaryCompact, EmptyCart, SavedForLater, RecommendedItems } from "@/components/features/cart";
 
 export default function CartPage() {
@@ -26,6 +27,8 @@ export default function CartPage() {
                 </p>
               </div>
             </div>
+
+            <MenuCheck />
 
             {/* 2-Column Layout on desktop. On phones the summary (with the checkout
                 button) comes straight after the items, before the extras. */}

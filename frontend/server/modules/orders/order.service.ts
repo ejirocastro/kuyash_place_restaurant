@@ -36,7 +36,7 @@ export class OrderService {
       throw new ValidationError("An email address is needed for card payments, for your receipt.");
     }
 
-    const lines = this.priceLines(input.items);
+    const lines = await this.priceLines(input.items);
     const subtotal = lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
     const promo = input.promoCode ? findPromo(input.promoCode) : undefined;
     const now = this.now();
@@ -97,11 +97,18 @@ export class OrderService {
     return result.order;
   }
 
-  private priceLines(items: PlaceOrderInput["items"]): OrderLine[] {
+  private async priceLines(items: PlaceOrderInput["items"]): Promise<OrderLine[]> {
+    const entries = await this.catalog.findLines(items.map((item) => item.id));
     return items.map(({ id, quantity }) => {
-      const line = this.catalog.findLine(id);
-      if (!line) throw new ValidationError("Something in your cart is no longer on the menu. Please remove it and try again.");
-      return { ...line, quantity };
+      const entry = entries.get(id);
+      if (!entry) throw new ValidationError("Something in your cart is no longer on the menu. Please remove it and try again.");
+      if (entry.unavailable === "sold_out") {
+        throw new ValidationError(`Sorry, ${entry.line.name} has just sold out. Please remove it from your cart and try again.`);
+      }
+      if (entry.unavailable) {
+        throw new ValidationError(`Sorry, ${entry.line.name} isn't available right now. Please remove it from your cart and try again.`);
+      }
+      return { ...entry.line, quantity };
     });
   }
 }

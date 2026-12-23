@@ -20,6 +20,7 @@ export default function SavedForLater() {
       description: item.description,
       price,
       imageKey: item.imageKey,
+      image: item.image,
     });
     removeItem(item.id);
   };
@@ -41,7 +42,7 @@ export default function SavedForLater() {
             style={{ borderColor: "var(--gray-mid)" }}
           >
             <div className="relative w-full h-24 sm:h-28" style={{ background: "var(--cream)" }}>
-              <DishImage imageKey={item.imageKey} alt={item.name} sizes="(max-width: 640px) 50vw, 25vw" placeholderClassName="text-2xl" />
+              <DishImage imageKey={item.imageKey} src={item.image} alt={item.name} sizes="(max-width: 640px) 50vw, 25vw" placeholderClassName="text-2xl" />
 
               {/* Remove button */}
               <button

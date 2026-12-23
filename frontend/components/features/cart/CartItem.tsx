@@ -12,9 +12,7 @@ interface CartItemProps {
 export default function CartItem({ item }: CartItemProps) {
   const { updateQuantity, removeItem } = useCartStore();
 
-  const imageSrc = item.imageKey
-    ? IMAGES.menu[item.imageKey as ImageKey]
-    : null;
+  const imageSrc = item.image ?? (item.imageKey ? IMAGES.menu[item.imageKey as ImageKey] : null);
 
   return (
     <div className="flex gap-4 p-4 bg-white rounded-xl border" style={{ borderColor: "var(--gray-mid)" }}>

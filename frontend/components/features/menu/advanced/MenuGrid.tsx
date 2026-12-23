@@ -8,16 +8,18 @@ import { useWishlistStore } from "@/lib/store/wishlistStore";
 import type { MenuItem } from "@/lib/types";
 import type { ViewMode } from "@/app/menu/MenuPageClient";
 import MenuItemDetailModal from "../MenuItemDetailModal";
-import { MENU_ITEMS, cartLineFor, menuItemId } from "@/lib/data/menu";
+import { cartLineFor, menuItemId } from "@/lib/data/menu";
 
 interface MenuGridProps {
   items: MenuItem[];
+  /** The whole menu, so shared links open a dish even when filters hide it */
+  allItems: MenuItem[];
   viewMode: ViewMode;
   selectedItems: Set<string>;
   onSelectItem: (itemId: string) => void;
 }
 
-export default function MenuGrid({ items, viewMode, selectedItems, onSelectItem }: MenuGridProps) {
+export default function MenuGrid({ items, allItems, viewMode, selectedItems, onSelectItem }: MenuGridProps) {
   const { addItem } = useCartStore();
   const { addItem: addToWishlist, removeItem: removeFromWishlist, items: wishlistItems } = useWishlistStore();
   // Read from `items`, not the store's isInWishlist getter, so hydration matches the server HTML
@@ -28,15 +30,16 @@ export default function MenuGrid({ items, viewMode, selectedItems, onSelectItem 
   // Shared links (/menu?dish=jollof-rice) open that dish
   useEffect(() => {
     const dish = new URLSearchParams(window.location.search).get("dish");
-    const shared = dish && Object.values(MENU_ITEMS).flat().find((i) => menuItemId(i) === dish);
+    const shared = dish && allItems.find((i) => menuItemId(i) === dish);
     if (!shared) return;
     const timer = setTimeout(() => setDetailItem(shared));
     window.history.replaceState(null, "", "/menu"); // so refreshing doesn't reopen it
     return () => clearTimeout(timer);
-  }, []);
+  }, [allItems]);
 
   const handleAddToCart = (item: MenuItem, e: React.MouseEvent) => {
     e.stopPropagation();
+    if (item.soldOut) return;
     const itemId = menuItemId(item);
     addItem(cartLineFor(item));
 
@@ -63,12 +66,14 @@ export default function MenuGrid({ items, viewMode, selectedItems, onSelectItem 
         description: item.description,
         price: item.price,
         imageKey: item.imageKey,
+        image: item.image,
       });
     }
   };
 
   const handleSelectItem = (item: MenuItem, e: React.MouseEvent) => {
     e.stopPropagation();
+    if (item.soldOut) return;
     const itemId = menuItemId(item);
     onSelectItem(itemId);
   };
@@ -93,7 +98,9 @@ export default function MenuGrid({ items, viewMode, selectedItems, onSelectItem 
                 {/* Checkbox */}
                 <button
                   onClick={(e) => handleSelectItem(item, e)}
-                  className="hidden sm:flex w-6 h-6 rounded border-2 items-center justify-center shrink-0 transition-all"
+                  disabled={item.soldOut}
+                  aria-label={isSelected ? `Unselect ${item.name}` : `Select ${item.name}`}
+                  className="hidden sm:flex w-6 h-6 rounded border-2 items-center justify-center shrink-0 transition-all disabled:opacity-30"
                   style={{
                     borderColor: isSelected ? "var(--red)" : "var(--gray-mid)",
                     background: isSelected ? "var(--red)" : "white",
@@ -104,7 +111,8 @@ export default function MenuGrid({ items, viewMode, selectedItems, onSelectItem 
 
                 {/* Image */}
                 <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-lg overflow-hidden shrink-0" style={{ background: "var(--cream)" }}>
-                  <DishImage imageKey={item.imageKey} alt={item.name} sizes="96px" placeholderClassName="text-3xl" />
+                  <DishImage imageKey={item.imageKey} src={item.image} alt={item.name} sizes="96px" placeholderClassName="text-3xl" />
+                  {item.soldOut && <SoldOutOverlay />}
                 </div>
 
                 {/* Details */}
@@ -140,15 +148,19 @@ export default function MenuGrid({ items, viewMode, selectedItems, onSelectItem 
                     >
                       <Heart className={`w-4 h-4 ${inWishlist ? "fill-current" : ""}`} style={{ color: "var(--red)" }} />
                     </button>
-                    <button
-                      onClick={(e) => handleAddToCart(item, e)}
-                      aria-label={isAdded ? "Added to cart" : "Add to cart"}
-                      className="flex items-center gap-2 p-2.5 sm:px-4 sm:py-2 rounded-full text-sm font-bold text-white transition-all hover:opacity-90"
-                      style={{ background: isAdded ? "var(--black)" : "var(--red)" }}
-                    >
-                      {isAdded ? <Check className="w-4 h-4" /> : <ShoppingCart className="w-4 h-4" />}
-                      <span className="hidden sm:inline">{isAdded ? "Added" : "Add"}</span>
-                    </button>
+                    {item.soldOut ? (
+                      <SoldOutPill />
+                    ) : (
+                      <button
+                        onClick={(e) => handleAddToCart(item, e)}
+                        aria-label={isAdded ? "Added to cart" : "Add to cart"}
+                        className="flex items-center gap-2 p-2.5 sm:px-4 sm:py-2 rounded-full text-sm font-bold text-white transition-all hover:opacity-90"
+                        style={{ background: isAdded ? "var(--black)" : "var(--red)" }}
+                      >
+                        {isAdded ? <Check className="w-4 h-4" /> : <ShoppingCart className="w-4 h-4" />}
+                        <span className="hidden sm:inline">{isAdded ? "Added" : "Add"}</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -198,12 +210,15 @@ export default function MenuGrid({ items, viewMode, selectedItems, onSelectItem 
               }`}
               style={{ background: "var(--cream)" }}
             >
-              <DishImage imageKey={item.imageKey} alt={item.name} sizes="(max-width: 640px) 50vw, 33vw" placeholderClassName="text-3xl sm:text-5xl" />
+              <DishImage imageKey={item.imageKey} src={item.image} alt={item.name} sizes="(max-width: 640px) 50vw, 33vw" placeholderClassName="text-3xl sm:text-5xl" />
+              {item.soldOut && <SoldOutOverlay />}
 
               {/* Selection Checkbox */}
               <button
                 onClick={(e) => handleSelectItem(item, e)}
-                className="hidden sm:flex absolute top-3 left-3 w-6 h-6 rounded border-2 items-center justify-center transition-all"
+                disabled={item.soldOut}
+                aria-label={isSelected ? `Unselect ${item.name}` : `Select ${item.name}`}
+                className="hidden sm:flex absolute top-3 left-3 w-6 h-6 rounded border-2 items-center justify-center transition-all disabled:hidden"
                 style={{
                   borderColor: isSelected ? "var(--red)" : "white",
                   background: isSelected ? "var(--red)" : "rgba(255,255,255,0.9)",
@@ -238,14 +253,18 @@ export default function MenuGrid({ items, viewMode, selectedItems, onSelectItem 
                 <span className="font-black text-lg" style={{ color: "var(--red)" }}>
                   {item.price}
                 </span>
-                <button
-                  onClick={(e) => handleAddToCart(item, e)}
-                  aria-label={isAdded ? "Added to cart" : "Add to cart"}
-                  className="w-8 h-8 rounded-full flex items-center justify-center transition-all hover:scale-110"
-                  style={{ background: isAdded ? "var(--black)" : "var(--red)" }}
-                >
-                  {isAdded ? <Check className="w-4 h-4 text-white" /> : <Plus className="w-4 h-4 text-white" />}
-                </button>
+                {item.soldOut ? (
+                  <SoldOutPill />
+                ) : (
+                  <button
+                    onClick={(e) => handleAddToCart(item, e)}
+                    aria-label={isAdded ? "Added to cart" : "Add to cart"}
+                    className="w-8 h-8 rounded-full flex items-center justify-center transition-all hover:scale-110"
+                    style={{ background: isAdded ? "var(--black)" : "var(--red)" }}
+                  >
+                    {isAdded ? <Check className="w-4 h-4 text-white" /> : <Plus className="w-4 h-4 text-white" />}
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -260,5 +279,24 @@ export default function MenuGrid({ items, viewMode, selectedItems, onSelectItem 
         />
       )}
     </div>
+  );
+}
+
+/** Dims the dish photo of something staff have marked sold out */
+function SoldOutOverlay() {
+  return (
+    <div className="absolute inset-0 flex items-center justify-center" style={{ background: "rgba(255,255,255,0.55)" }}>
+      <span className="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide text-white" style={{ background: "var(--black)" }}>
+        Sold out
+      </span>
+    </div>
+  );
+}
+
+function SoldOutPill() {
+  return (
+    <span className="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap" style={{ background: "var(--gray-light, #f3f4f6)", color: "var(--text-muted)" }}>
+      Sold out
+    </span>
   );
 }

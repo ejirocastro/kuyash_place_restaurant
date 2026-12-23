@@ -10,6 +10,8 @@ export interface CartItem {
   price: number;
   quantity: number;
   imageKey?: string;
+  /** Staff-uploaded photo */
+  image?: string;
   customizations?: string[];
 }
 
@@ -19,6 +21,8 @@ interface CartStore {
   removeItem: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
+  /** Brings names, prices and photos up to date with the menu; returns the lines whose price changed */
+  refreshLines: (current: Map<string, Pick<CartItem, "name" | "description" | "price" | "image">>) => { name: string; from: number; to: number }[];
   getTotalItems: () => number;
   getTotalPrice: () => number;
 }
@@ -65,6 +69,19 @@ export const useCartStore = create<CartStore>()(
 
       clearCart: () => {
         set({ items: [] });
+      },
+
+      refreshLines: (current) => {
+        const changed: { name: string; from: number; to: number }[] = [];
+        const items = get().items.map((item) => {
+          const line = current.get(item.id);
+          if (!line) return item;
+          if (line.price !== item.price) changed.push({ name: line.name, from: item.price, to: line.price });
+          const { image, ...rest } = line;
+          return { ...item, ...rest, ...(image ? { image } : { image: undefined }) };
+        });
+        set({ items });
+        return changed;
       },
 
       getTotalItems: () => {

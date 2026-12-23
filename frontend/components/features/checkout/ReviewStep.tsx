@@ -42,7 +42,7 @@ export default function ReviewStep({ deliveryData, paymentData, tableNumber, pla
 
             <div className="space-y-3 mb-6">
               {items.map((item) => {
-                const imageSrc = item.imageKey ? IMAGES.menu[item.imageKey as ImageKey] : null;
+                const imageSrc = item.image ?? (item.imageKey ? IMAGES.menu[item.imageKey as ImageKey] : null);
 
                 return (
                   <div key={item.id} className="flex gap-3 p-3 rounded-lg" style={{ background: "var(--off-white)" }}>

@@ -30,6 +30,10 @@ export interface MenuItem {
   imageKey?: string;
   /** Sizes the item is sold in, each with its own price (fresh juices) */
   sizes?: MenuItemSize[];
+  /** Photo uploaded by staff; when absent, IMAGES.menu[imageKey] or a placeholder is shown */
+  image?: string;
+  /** Marked sold out by staff: shown, but can't be ordered */
+  soldOut?: boolean;
 }
 
 export type MenuCatalog = Record<string, MenuItem[]>;

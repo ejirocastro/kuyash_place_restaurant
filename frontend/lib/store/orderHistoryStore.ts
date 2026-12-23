@@ -8,6 +8,7 @@ export interface HistoricalOrderItem {
   price: number;
   quantity: number;
   imageKey?: string;
+  image?: string;
   customizations?: {
     extras?: string[];
     substitutions?: string[];

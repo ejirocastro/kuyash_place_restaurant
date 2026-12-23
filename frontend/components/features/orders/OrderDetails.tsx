@@ -10,6 +10,7 @@ interface OrderItem {
   price: number;
   quantity: number;
   imageKey?: string;
+  image?: string;
 }
 
 interface OrderDetailsProps {
@@ -51,7 +52,7 @@ export default function OrderDetails({ orderId, items, orderDate }: OrderDetails
           <div key={item.id} className="flex gap-4 pb-4 border-b last:border-b-0" style={{ borderColor: "var(--gray-mid)" }}>
             {/* Image */}
             <div className="shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden relative" style={{ background: "var(--off-white)" }}>
-              <DishImage imageKey={item.imageKey} alt={item.name} sizes="80px" placeholderClassName="text-2xl" />
+              <DishImage imageKey={item.imageKey} src={item.image} alt={item.name} sizes="80px" placeholderClassName="text-2xl" />
             </div>
 
             {/* Details */}

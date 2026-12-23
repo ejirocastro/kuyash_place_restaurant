@@ -7,6 +7,8 @@ import { PaystackGateway } from "@/server/infrastructure/payments/paystack-gatew
 import { MongoRateLimiter } from "@/server/infrastructure/rate-limit/mongo-rate-limiter";
 import { HmacSigner } from "@/server/infrastructure/security/hmac-signer";
 import { ScryptPasswordHasher } from "@/server/infrastructure/security/scrypt-password-hasher";
+import { SharpImageProcessor } from "@/server/infrastructure/images/sharp-image-processor";
+import { GridFsPhotoStore } from "@/server/infrastructure/storage/gridfs-photo-store";
 import { AuthenticationService } from "@/server/modules/accounts/authentication.service";
 import { CustomerService } from "@/server/modules/accounts/customer.service";
 import {
@@ -15,10 +17,12 @@ import {
   MongoSessionRepository,
 } from "@/server/modules/accounts/mongo-account.repositories";
 import { PasswordResetService } from "@/server/modules/accounts/password-reset.service";
-import { StaticMenuCatalog } from "@/server/modules/catalog/static-menu-catalog";
 import { MongoEnquiryRepository } from "@/server/modules/enquiries/mongo-enquiry.repository";
 import { EnquiryService } from "@/server/modules/enquiries/enquiry.service";
 import { HealthService } from "@/server/modules/health/health.service";
+import { MenuService } from "@/server/modules/menu/menu.service";
+import { startingMenu } from "@/server/modules/menu/menu.seed";
+import { MongoMenuChangeLog, MongoMenuRepository } from "@/server/modules/menu/mongo-menu.repository";
 import { MongoOrderRepository } from "@/server/modules/orders/mongo-order.repository";
 import { OrderService } from "@/server/modules/orders/order.service";
 import { PaymentOptions } from "@/server/modules/payments/payment-options";
@@ -33,7 +37,7 @@ import { TableCodeService } from "@/server/modules/tables/table-code.service";
 /**
  * Composition root: the only place that chooses concrete classes and wires them together.
  * Services receive their dependencies through constructors and know them only by interface, so
- * swapping MongoDB, Paystack or the static menu for something else is a change here alone.
+ * swapping MongoDB, Paystack or the photo store for something else is a change here alone.
  */
 function build() {
   const settings = config();
@@ -56,7 +60,16 @@ function build() {
   const staffActivity = new StaffActivityService(new MongoActivityRepository(database));
   const events = new InProcessEventBus([staffActivity.handle]);
 
-  const orders = new OrderService(new MongoOrderRepository(database), new StaticMenuCatalog(), tables, paymentOptions, events);
+  // The live menu, edited by staff. Orders are priced from it.
+  const menu = new MenuService(
+    new MongoMenuRepository(database),
+    new MongoMenuChangeLog(database),
+    new GridFsPhotoStore(database),
+    new SharpImageProcessor(),
+    startingMenu
+  );
+
+  const orders = new OrderService(new MongoOrderRepository(database), menu, tables, paymentOptions, events);
 
   return {
     orders,
@@ -66,7 +79,10 @@ function build() {
     enquiries: new EnquiryService(new MongoEnquiryRepository(database), events),
     staffActivity,
     tables,
-    staffAuth: new StaffAuthService(signer, settings.staffPassword),
+    menu,
+    staffAuth: new StaffAuthService(signer, settings.staffPassword, "staff"),
+    // Shorter than a staff session: editing prices shouldn't stay unlocked on a shared till all day
+    managerAuth: new StaffAuthService(signer, settings.managerPassword, "manager", 4),
     auth,
     passwordResets: new PasswordResetService(customers, new MongoPasswordResetRepository(database), auth, emails, rateLimiter),
     customers: new CustomerService(customers, auth),

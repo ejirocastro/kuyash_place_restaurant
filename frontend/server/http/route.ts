@@ -3,13 +3,13 @@ import { TooManyRequestsError } from "@/server/core/errors";
 import { services } from "@/server/container";
 import type { RateLimitRule } from "@/server/infrastructure/rate-limit/rate-limiter";
 import { requireCustomer, type CurrentCustomer } from "@/server/modules/accounts/customer-session";
-import { requireStaffSession } from "@/server/modules/staff/staff-session";
+import { requireManagerSession, requireStaffSession } from "@/server/modules/staff/staff-session";
 import { callerAddress } from "./request";
 import { errorResponse } from "./responses";
 
 export interface RoutePolicy {
-  /** Who may call it. Staff routes need a signed-in member of staff. */
-  access: "public" | "staff";
+  /** Who may call it. Staff routes need a signed-in member of staff; manager routes also the manager password. */
+  access: "public" | "staff" | "manager";
   rateLimit?: RateLimitRule;
 }
 
@@ -35,6 +35,7 @@ export function route<P extends Params = Params>(
         throw new TooManyRequestsError("Too many attempts. Please wait a few minutes and try again.");
       }
       if (policy.access === "staff") await requireStaffSession();
+      if (policy.access === "manager") await requireManagerSession();
       return await handler({ request, params: await context.params });
     } catch (err) {
       return errorResponse(err);

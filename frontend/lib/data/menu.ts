@@ -1,6 +1,9 @@
 import type { MenuCatalog, MenuCategory, MenuItem, MenuItemSize } from "@/lib/types";
 
 /**
+ * The menu as first loaded into the database. Staff edit the live menu at /staff/menu; this file
+ * only seeds an empty database (and stands in if the database can't be reached).
+ *
  * Kuyash Place menu, transcribed from the printed menu (December 2026).
  * Prices are in Naira. Descriptions are left empty until the kitchen supplies them;
  * don't invent ingredients or serving details.
@@ -24,7 +27,8 @@ export function formatNaira(amount: number): string {
   return `₦${amount.toLocaleString("en-NG")}`;
 }
 
-function slugify(name: string): string {
+/** "Chicken n' Curry Sauce" → "chicken-n-curry-sauce" */
+export function slugify(name: string): string {
   return name
     .toLowerCase()
     .replace(/&/g, "and")
@@ -132,10 +136,15 @@ export function menuItemId(menuItem: MenuItem): string {
 export function cartLineFor(menuItem: MenuItem, size: MenuItemSize | undefined = menuItem.sizes?.[0]) {
   const id = menuItemId(menuItem);
   return {
-    id: size ? `${id}-${size.label.toLowerCase()}` : id,
+    id: size ? `${id}-${sizeSlug(size.label)}` : id,
     name: size ? `${menuItem.name} (${size.label})` : menuItem.name,
     description: menuItem.description,
     price: size?.price ?? menuItemPrice(menuItem),
     imageKey: menuItem.imageKey,
+    ...(menuItem.image ? { image: menuItem.image } : {}),
   };
 }
+
+/** "40cl" → "40cl", "Large bowl" → "large-bowl": the size part of a cart line id */
+export const sizeSlug = (label: string) => slugify(label);
+

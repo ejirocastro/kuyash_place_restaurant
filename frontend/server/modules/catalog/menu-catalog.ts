@@ -6,12 +6,18 @@ export interface CatalogLine {
   description: string;
   price: number;
   imageKey?: string;
+  /** Address of the dish photo, when staff have uploaded one */
+  image?: string;
 }
 
-/**
- * Where orders get their prices from. The menu lives in code today (StaticMenuCatalog); when staff
- * can edit the menu, a database-backed catalog implements this and nothing else changes.
- */
+export interface CatalogEntry {
+  line: CatalogLine;
+  /** Why it can't be ordered right now (sold out, or its category is hidden), or null if it can */
+  unavailable: "sold_out" | "hidden" | null;
+}
+
+/** Where orders get their prices from: the live menu, read fresh for every order */
 export interface MenuCatalog {
-  findLine(lineId: string): CatalogLine | null;
+  /** The orderable lines among the given ids; ids not on the menu are left out */
+  findLines(lineIds: string[]): Promise<Map<string, CatalogEntry>>;
 }

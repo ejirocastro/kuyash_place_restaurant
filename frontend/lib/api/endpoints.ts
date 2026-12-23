@@ -14,6 +14,8 @@ export const endpoints = {
 
   enquiries: `${BASE}/enquiries`,
 
+  menu: `${BASE}/menu`,
+
   auth: {
     register: `${BASE}/auth/register`,
     /** GET: who's signed in · POST: sign in · DELETE: sign out */
@@ -38,6 +40,17 @@ export const endpoints = {
     activity: (after: string | null) => `${BASE}/staff/activity${after ? `?after=${encodeURIComponent(after)}` : ""}`,
     list: (name: StaffListName, archive = false) => `${BASE}/staff/${name}${archive ? "?scope=archive" : ""}`,
     item: (name: StaffListName, itemId: string) => `${BASE}/staff/${name}/${id(itemId)}`,
+    managerSession: `${BASE}/staff/manager-session`,
+    menu: {
+      all: `${BASE}/staff/menu`,
+      dishes: `${BASE}/staff/menu/dishes`,
+      dish: (dishId: string) => `${BASE}/staff/menu/dishes/${id(dishId)}`,
+      soldOut: (dishId: string) => `${BASE}/staff/menu/dishes/${id(dishId)}/sold-out`,
+      photo: (dishId: string) => `${BASE}/staff/menu/dishes/${id(dishId)}/photo`,
+      categories: `${BASE}/staff/menu/categories`,
+      category: (slug: string) => `${BASE}/staff/menu/categories/${id(slug)}`,
+      order: `${BASE}/staff/menu/order`,
+    },
   },
 } as const;
 

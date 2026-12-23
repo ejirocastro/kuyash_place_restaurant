@@ -12,7 +12,8 @@ import {
 } from "@/components/features/menu/advanced";
 import { PRICE_RANGES, inPriceRange, type PriceRangeId } from "@/components/features/menu/advanced/MenuFiltersModal";
 import TableBanner from "@/components/features/table/TableBanner";
-import { MENU_CATEGORIES, MENU_ITEMS, menuItemId, menuItemPrice } from "@/lib/data/menu";
+import { menuItemId, menuItemPrice } from "@/lib/data/menu";
+import type { PublicMenu } from "@/lib/menu";
 import type { MenuItem } from "@/lib/types";
 
 export type ViewMode = "grid" | "list" | "compact";
@@ -25,7 +26,7 @@ export interface MenuFilters {
   sortBy: SortOption;
 }
 
-export default function MenuPage() {
+export default function MenuPage({ menu }: { menu: PublicMenu }) {
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [filters, setFilters] = useState<MenuFilters>({
     search: "",
@@ -39,16 +40,16 @@ export default function MenuPage() {
   // Get all menu items
   const allItems = useMemo(() => {
     const items: (MenuItem & { category: string })[] = [];
-    Object.entries(MENU_ITEMS).forEach(([category, categoryItems]) => {
-      categoryItems.forEach(item => {
+    menu.categories.forEach(({ slug }) => {
+      (menu.items[slug] ?? []).forEach(item => {
         items.push({
           ...item,
-          category,
+          category: slug,
         });
       });
     });
     return items;
-  }, []);
+  }, [menu]);
 
   // Items matching every filter except price (used for the price option counts)
   const itemsBeforePrice = useMemo(() => {
@@ -131,7 +132,7 @@ export default function MenuPage() {
 
           {/* Categories Horizontal Scroll */}
           <MenuCategoriesScroll
-            categories={MENU_CATEGORIES}
+            categories={menu.categories}
             activeCategory={filters.category}
             onCategoryChange={(category) => setFilters({ ...filters, category })}
           />
@@ -149,6 +150,7 @@ export default function MenuPage() {
           {/* Menu Grid */}
           <MenuGrid
             items={filteredItems}
+            allItems={allItems}
             viewMode={viewMode}
             selectedItems={selectedItems}
             onSelectItem={handleSelectItem}

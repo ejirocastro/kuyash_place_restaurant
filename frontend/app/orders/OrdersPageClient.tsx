@@ -51,6 +51,7 @@ export default function OrdersPage() {
         price: item.price,
         quantity: item.quantity,
         imageKey: item.imageKey,
+        image: item.image,
       });
     });
 
@@ -180,7 +181,7 @@ export default function OrdersPage() {
                             className="shrink-0 w-14 h-14 rounded-lg overflow-hidden relative"
                             style={{ background: "var(--cream)" }}
                           >
-                            <DishImage imageKey={item.imageKey} alt={item.name} sizes="64px" placeholderClassName="text-xl" />
+                            <DishImage imageKey={item.imageKey} src={item.image} alt={item.name} sizes="64px" placeholderClassName="text-xl" />
                           </div>
                           <div className="flex-1 min-w-0">
                             <h4 className="font-semibold text-sm truncate" style={{ color: "var(--black)" }}>

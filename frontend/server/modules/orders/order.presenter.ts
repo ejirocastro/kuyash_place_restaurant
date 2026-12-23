@@ -14,8 +14,8 @@ export function presentOrder(order: Order): HistoricalOrder {
     ),
     paymentStatus: order.paymentStatus,
     orderDate: order.createdAt.toISOString(),
-    items: order.lines.map(({ id, name, description, price, quantity, imageKey }) => ({
-      id, name, description, price, quantity, imageKey,
+    items: order.lines.map(({ id, name, description, price, quantity, imageKey, image }) => ({
+      id, name, description, price, quantity, imageKey, ...(image ? { image } : {}),
     })),
     deliveryAddress: {
       fullName: customer.fullName,

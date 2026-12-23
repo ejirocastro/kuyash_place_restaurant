@@ -5,6 +5,7 @@ import { X, Plus, Minus, ShoppingCart, Heart, Share2 } from "lucide-react";
 import type { MenuItem } from "@/lib/types";
 import { cartLineFor, formatNaira, menuItemId } from "@/lib/data/menu";
 import { shareLink } from "@/lib/share";
+import DishImage from "@/components/ui/DishImage";
 import { useCartStore } from "@/lib/store/cartStore";
 import { useWishlistStore } from "@/lib/store/wishlistStore";
 
@@ -30,6 +31,7 @@ export default function MenuItemDetailModal({ item, isOpen, onClose }: MenuItemD
   const getItemId = () => menuItemId(item);
 
   const handleAddToCart = () => {
+    if (item.soldOut) return;
     addItem({ ...line, quantity });
     alert(`Added ${quantity}x ${line.name} to cart!`);
     onClose();
@@ -42,6 +44,7 @@ export default function MenuItemDetailModal({ item, isOpen, onClose }: MenuItemD
       description: item.description,
       price: item.price,
       imageKey: item.imageKey,
+      image: item.image,
     });
   };
 
@@ -61,9 +64,7 @@ export default function MenuItemDetailModal({ item, isOpen, onClose }: MenuItemD
       >
         {/* Header Image */}
         <div className="relative h-44 sm:h-80" style={{ background: "var(--off-white)" }}>
-          <div className="w-full h-full flex items-center justify-center">
-            <ShoppingCart className="w-24 h-24" style={{ color: "var(--text-muted)" }} />
-          </div>
+          <DishImage imageKey={item.imageKey} src={item.image} alt={item.name} sizes="(max-width: 640px) 100vw, 672px" placeholderClassName="text-6xl" />
 
           {/* Close Button */}
           <button
@@ -197,11 +198,16 @@ export default function MenuItemDetailModal({ item, isOpen, onClose }: MenuItemD
             {/* Add to Cart */}
             <button
               onClick={handleAddToCart}
+              disabled={item.soldOut}
               className="flex-1 min-w-0 px-3 sm:px-6 py-3 rounded-lg font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-all hover:opacity-90 disabled:opacity-40"
               style={{ background: "var(--red)", color: "white" }}
             >
               <ShoppingCart className="hidden min-[360px]:block w-5 h-5 shrink-0" />
-              <span className="truncate"><span className="sm:hidden">Add</span><span className="hidden sm:inline">Add to Cart</span> • {formatNaira(totalPrice)}</span>
+              {item.soldOut ? (
+                <span className="truncate">Sold out for now</span>
+              ) : (
+                <span className="truncate"><span className="sm:hidden">Add</span><span className="hidden sm:inline">Add to Cart</span> • {formatNaira(totalPrice)}</span>
+              )}
             </button>
           </div>
         </div>

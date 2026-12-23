@@ -23,6 +23,12 @@ export class PaymentFailedError extends AppError {
   readonly code = "PAYMENT_FAILED";
 }
 
+/** Signed in, but not allowed to do this (e.g. kitchen staff changing prices) */
+export class ForbiddenError extends AppError {
+  readonly status = 403;
+  readonly code = "FORBIDDEN";
+}
+
 export class NotFoundError extends AppError {
   readonly status = 404;
   readonly code = "NOT_FOUND";

@@ -21,6 +21,8 @@ export interface AppConfig {
   appSecret: string | null;
   /** Null when missing or too short; staff sign-in is then switched off */
   staffPassword: string | null;
+  /** Unlocks menu editing. Null when missing, too short or the same as the staff password. */
+  managerPassword: string | null;
   paystack: { secretKey: string; apiUrl: string } | null;
   bankAccount: BankAccount | null;
   /** Resend, for password reset emails. Null until both the key and the sender are set. */
@@ -35,6 +37,7 @@ const value = (name: string): string | null => process.env[name]?.trim() || null
 export function config(): AppConfig {
   const appSecret = value("APP_SECRET");
   const staffPassword = value("STAFF_PASSWORD");
+  const managerPassword = value("MANAGER_PASSWORD");
   const paystackKey = value("PAYSTACK_SECRET_KEY");
   const bankName = value("BANK_NAME");
   const accountNumber = value("BANK_ACCOUNT_NUMBER");
@@ -48,6 +51,11 @@ export function config(): AppConfig {
     database: { uri: value("MONGODB_URI"), name: value("MONGODB_DB") ?? "kuyash_place" },
     appSecret: appSecret && appSecret.length >= MIN_SECRET_LENGTH ? appSecret : null,
     staffPassword: staffPassword && staffPassword.length >= MIN_STAFF_PASSWORD_LENGTH ? staffPassword : null,
+    // Must differ from the staff password, or everyone who can see orders could change prices
+    managerPassword:
+      managerPassword && managerPassword.length >= MIN_STAFF_PASSWORD_LENGTH && managerPassword !== staffPassword
+        ? managerPassword
+        : null,
     paystack: paystackKey
       ? { secretKey: paystackKey, apiUrl: value("PAYSTACK_API_URL") ?? "https://api.paystack.co" }
       : null,

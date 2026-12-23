@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import MenuCheck from "@/components/features/cart/MenuCheck";
 import { useCartStore } from "@/lib/store/cartStore";
 import { useOrderHistoryStore, type HistoricalOrder } from "@/lib/store/orderHistoryStore";
 import { useTableStore } from "@/lib/store/tableStore";
@@ -145,6 +146,10 @@ export default function CheckoutPage({ paymentMethods }: { paymentMethods: Payme
 
           {/* Progress Indicator */}
           <CheckoutProgress currentStep={currentStep} steps={steps} />
+
+          <div className="max-w-3xl mx-auto">
+            <MenuCheck />
+          </div>
 
           {/* Step Content */}
           {currentStep === 1 && (table
