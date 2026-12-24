@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Edit2, KeyRound, LogOut, MonitorSmartphone, Save } from "lucide-react";
 import { MIN_PASSWORD_LENGTH, type CustomerProfile } from "@/lib/account";
 import { api, endpoints, errorMessage } from "@/lib/api";
@@ -23,6 +23,12 @@ export default function ProfileSection({ customer, onUpdated, onSignOut }: Profi
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<Message>(null);
   const emailChanged = form.email.trim().toLowerCase() !== customer.email;
+  const messageRef = useRef<HTMLDivElement>(null);
+
+  // On a phone the form is taller than the screen: bring the result of saving into view
+  useEffect(() => {
+    if (message) messageRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [message]);
 
   const set = (field: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [field]: e.target.value }));
@@ -47,7 +53,13 @@ export default function ProfileSection({ customer, onUpdated, onSignOut }: Profi
       setForm(detailsOf(updated));
       setCurrentPassword("");
       setIsEditing(false);
-      setMessage({ tone: "success", text: "Your details are saved." });
+      const linkSent = emailChanged && updated.pendingEmail && updated.pendingEmail !== customer.pendingEmail;
+      setMessage({
+        tone: "success",
+        text: linkSent
+          ? `Saved. We sent a link to ${updated.pendingEmail}. Your email will change once you open it.`
+          : "Your details are saved.",
+      });
     } catch (err) {
       setMessage({ tone: "error", text: errorMessage(err) });
     }
@@ -67,7 +79,7 @@ export default function ProfileSection({ customer, onUpdated, onSignOut }: Profi
         </div>
 
         <form onSubmit={save} className="space-y-4" noValidate>
-          {message && <Notice tone={message.tone}>{message.text}</Notice>}
+          {message && <div ref={messageRef} className="scroll-mt-24"><Notice tone={message.tone}>{message.text}</Notice></div>}
           <Field label="Full Name" name="name" autoComplete="name" value={form.name} onChange={set("name")} disabled={!isEditing} required />
           <div className="grid sm:grid-cols-2 gap-4">
             <Field label="Email" name="email" type="email" autoComplete="email" value={form.email} onChange={set("email")} disabled={!isEditing} required />
@@ -79,7 +91,11 @@ export default function ProfileSection({ customer, onUpdated, onSignOut }: Profi
               name="current-password-email"
               type="password"
               autoComplete="current-password"
-              hint="Needed to change your email address, to keep your account safe."
+              hint={
+                customer.emailVerificationAvailable
+                  ? "Needed to change your email address. We'll then send a link to the new address to confirm it."
+                  : "Needed to change your email address, to keep your account safe."
+              }
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
             />

@@ -49,3 +49,50 @@ export function passwordChangedEmail(to: string, name: string): EmailMessage {
     text: `${greeting}\n\n${line}\n\n${warn}`,
   };
 }
+
+export function confirmEmailEmail(to: string, name: string, link: string, hours: number): EmailMessage {
+  const greeting = `Hi ${name},`;
+  const line = "Welcome to Kuyash Place! Please confirm this is your email address, so we can send you password resets and, if you choose, our offers.";
+  const expiry = `The link works once and expires in ${hours} hours.`;
+  const ignore = "If you didn't create an account with us, you can ignore this email.";
+  return {
+    to,
+    subject: "Confirm your email for Kuyash Place",
+    html: layout(
+      "Confirm your email",
+      `<p>${escapeHtml(greeting)}</p><p>${escapeHtml(line)}</p><p>${escapeHtml(expiry)}</p><p style="color:#6b6b6b;font-size:13px">${escapeHtml(ignore)}</p>`,
+      { label: "Confirm my email", url: link }
+    ),
+    text: `${greeting}\n\n${line}\n\n${link}\n\n${expiry}\n\n${ignore}`,
+  };
+}
+
+export function confirmNewEmailEmail(to: string, name: string, link: string, hours: number): EmailMessage {
+  const greeting = `Hi ${name},`;
+  const line = "You asked to use this address for your Kuyash Place account. Open the link below to confirm it. Until you do, we'll keep using your old address.";
+  const expiry = `The link works once and expires in ${hours} hours.`;
+  const ignore = "If you didn't ask for this, you can ignore this email. Nothing will change.";
+  return {
+    to,
+    subject: "Confirm your new email for Kuyash Place",
+    html: layout(
+      "Confirm your new email",
+      `<p>${escapeHtml(greeting)}</p><p>${escapeHtml(line)}</p><p>${escapeHtml(expiry)}</p><p style="color:#6b6b6b;font-size:13px">${escapeHtml(ignore)}</p>`,
+      { label: "Confirm new email", url: link }
+    ),
+    text: `${greeting}\n\n${line}\n\n${link}\n\n${expiry}\n\n${ignore}`,
+  };
+}
+
+/** Sent to the old address once a change is confirmed, so a stolen account doesn't change hands silently */
+export function emailChangedEmail(to: string, name: string, newEmail: string): EmailMessage {
+  const greeting = `Hi ${name},`;
+  const line = `The email address for your Kuyash Place account was changed to ${newEmail}. We won't send account emails to this address any more.`;
+  const warn = `If this wasn't you, call us straight away on ${BUSINESS.phones[0].display}.`;
+  return {
+    to,
+    subject: "Your Kuyash Place email was changed",
+    html: layout("Email address changed", `<p>${escapeHtml(greeting)}</p><p>${escapeHtml(line)}</p><p>${escapeHtml(warn)}</p>`),
+    text: `${greeting}\n\n${line}\n\n${warn}`,
+  };
+}

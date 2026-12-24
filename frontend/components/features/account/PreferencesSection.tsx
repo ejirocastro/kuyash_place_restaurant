@@ -72,6 +72,11 @@ export default function PreferencesSection({ customer, onUpdated }: PreferencesS
           <Heading as="h3">About these emails</Heading>
           <div className="mt-3 space-y-3 text-sm" style={{ color: "var(--text-muted)" }}>
             <p>We only send what you choose here, to {customer.email}.</p>
+            {customer.emailVerificationAvailable && !customer.emailVerified && (
+              <p className="font-semibold" style={{ color: "#b45309" }}>
+                We&apos;ll start sending these once you confirm your email address.
+              </p>
+            )}
             <p>Emails about your account, such as password resets, are always sent.</p>
           </div>
         </Card>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import AccountHero from "@/components/features/account/AccountHero";
+import EmailVerificationBanner from "@/components/features/account/EmailVerificationBanner";
 import ProfileSection from "@/components/features/account/ProfileSection";
 import OrderHistorySection from "@/components/features/account/OrderHistorySection";
 import AddressesSection from "@/components/features/account/AddressesSection";
@@ -40,6 +41,20 @@ export default function AccountPage({ initialCustomer }: { initialCustomer: Cust
       .catch((err) => setOrdersError(errorMessage(err)));
   }, [initialCustomer, update]);
 
+  // Back from opening the confirmation link in another tab or app: show the confirmed address
+  const waitingForLink = !customer.emailVerified || customer.pendingEmail !== null;
+  useEffect(() => {
+    if (!waitingForLink) return;
+    const refresh = () => {
+      if (document.visibilityState !== "visible") return;
+      api<{ customer: CustomerProfile }>(endpoints.account.profile)
+        .then(({ customer }) => update(customer))
+        .catch(() => {});
+    };
+    document.addEventListener("visibilitychange", refresh);
+    return () => document.removeEventListener("visibilitychange", refresh);
+  }, [waitingForLink, update]);
+
   // Signed out (here or from the menu): show the signed-out page
   useEffect(() => {
     if (mounted.current && status === "ready" && !stored) router.refresh();
@@ -50,6 +65,8 @@ export default function AccountPage({ initialCustomer }: { initialCustomer: Cust
       <AccountHero customer={customer} orderCount={orders?.length ?? null} onSignOut={signOut} />
 
       <div className="container-custom py-6 sm:py-8">
+        <EmailVerificationBanner customer={customer} onUpdated={update} />
+
         {/* Tabs */}
         <div className="bg-white rounded-xl border p-2 mb-6 overflow-x-auto" style={{ borderColor: "var(--gray-mid)" }}>
           <div className="flex gap-2 min-w-fit" role="tablist" aria-label="Account sections">

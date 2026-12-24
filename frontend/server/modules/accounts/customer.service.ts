@@ -5,6 +5,7 @@ import { NotFoundError, UnauthorizedError, ValidationError } from "@/server/core
 import type { CustomerRepository } from "./account.repositories";
 import type { AddressInput, ProfileChange } from "./account.schemas";
 import type { AuthenticationService } from "./authentication.service";
+import type { EmailVerificationService } from "./email-verification.service";
 import { normalizeEmail, type Customer, type CustomerPreferences, type SavedAddress } from "./customer.entity";
 
 /** A signed-in customer's profile, saved addresses and preferences */
@@ -12,18 +13,28 @@ export class CustomerService {
   constructor(
     private readonly customers: CustomerRepository,
     private readonly auth: AuthenticationService,
+    private readonly emailVerification: EmailVerificationService,
     private readonly now: () => Date = () => new Date()
   ) {}
 
-  async updateProfile(customer: Customer, change: ProfileChange): Promise<Customer> {
+  /**
+   * Saves the profile. A new email address isn't used until it's confirmed: it's held as pending and
+   * a link is sent to it (see EmailVerificationService).
+   */
+  async updateProfile(customer: Customer, change: ProfileChange, siteOrigin: string): Promise<Customer> {
     const email = change.email ? normalizeEmail(change.email) : undefined;
-    if (email && email !== customer.email) {
+    let current = customer;
+    if (email && email !== customer.email && email !== customer.pendingEmail) {
       // Whoever controls the email can reset the password, so changing it needs the password
       if (!change.currentPassword || !(await this.auth.verifyPassword(customer, change.currentPassword))) {
         throw new UnauthorizedError("Enter your current password to change your email address.");
       }
+      current = await this.emailVerification.requestChange(customer, email, siteOrigin);
+    } else if (email === customer.email && customer.pendingEmail) {
+      // Typing the old address back in calls the change off
+      current = await this.emailVerification.cancelChange(customer);
     }
-    return this.save(customer, { name: change.name, email, phone: change.phone, birthday: change.birthday });
+    return this.save(current, { name: change.name, phone: change.phone, birthday: change.birthday });
   }
 
   async addAddress(customer: Customer, input: AddressInput): Promise<Customer> {

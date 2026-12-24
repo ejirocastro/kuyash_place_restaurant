@@ -5,6 +5,7 @@ import { UnauthorizedError } from "@/server/core/errors";
 import { services } from "@/server/container";
 import type { IssuedSession } from "./authentication.service";
 import type { Customer } from "./customer.entity";
+import { presentCustomer } from "./customer.presenter";
 
 /**
  * Keeps the customer's session in an httpOnly cookie. SameSite=Lax keeps customers signed in when
@@ -48,4 +49,9 @@ export async function requireCustomer(): Promise<CurrentCustomer> {
   const current = await currentCustomer();
   if (!current) throw new UnauthorizedError("Please sign in to continue.");
   return current;
+}
+
+/** The customer as the pages and the API show them */
+export function presentAccount(customer: Customer) {
+  return presentCustomer(customer, services().emailVerification.available);
 }

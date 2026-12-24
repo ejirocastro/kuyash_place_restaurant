@@ -1,4 +1,4 @@
-import type { Customer, CustomerChange, CustomerSession, PasswordResetToken } from "./customer.entity";
+import type { Customer, CustomerChange, CustomerSession, EmailVerificationToken, PasswordResetToken } from "./customer.entity";
 
 /** Storage the accounts services depend on. MongoDB implementations live next to this file. */
 
@@ -25,5 +25,12 @@ export interface PasswordResetRepository {
   create(token: PasswordResetToken): Promise<void>;
   /** Uses up a token: returns its customer id if it was valid, and it can't be used again */
   consume(tokenHash: string, now: Date): Promise<string | null>;
+  deleteForCustomer(customerId: string): Promise<void>;
+}
+
+export interface EmailVerificationRepository {
+  create(token: EmailVerificationToken): Promise<void>;
+  /** Uses up a token: returns it if it was valid, and it can't be used again */
+  consume(tokenHash: string, now: Date): Promise<EmailVerificationToken | null>;
   deleteForCustomer(customerId: string): Promise<void>;
 }

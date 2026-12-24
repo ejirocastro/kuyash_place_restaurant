@@ -63,6 +63,16 @@ Sessions last 30 days and are extended while in use; changing or resetting the p
 every other device. Reset links are single-use, expire in an hour, and carry the token after `#`
 so it never reaches server logs. Sign-in is rate-limited per address and per account.
 
+Email confirmation (`email-verification.service.ts`): sign-up emails a link to
+`/account/verify-email#token=…`. The page sends the token with a POST, so link checkers in mail
+apps can't use it up, and it works in any browser, signed in or not. Links are single-use and last
+24 hours; one account can ask for 5 an hour and one inbox receives at most 3 per 15 minutes.
+Unconfirmed customers can still order. They just aren't sent offers or newsletters; check
+`canReceiveMarketing` before sending any. A new email address is held as `pendingEmail` until its
+link is opened, and the old address is then told about the change. A password reset also confirms
+the address and calls off any pending change. Without an email service, there is nothing to
+confirm: email changes apply at once.
+
 ## Staff alerts
 
 Order, reservation and enquiry services publish events (`server/events`) when something new

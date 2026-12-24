@@ -8,6 +8,7 @@ import type { EmailSender } from "@/server/modules/notifications/email-sender";
 import { passwordResetEmail } from "@/server/modules/notifications/email-templates";
 import type { CustomerRepository, PasswordResetRepository } from "./account.repositories";
 import type { AuthenticationService, SignedIn } from "./authentication.service";
+import type { EmailVerificationService } from "./email-verification.service";
 import { normalizeEmail } from "./customer.entity";
 
 const LINK_MINUTES = 60;
@@ -20,6 +21,7 @@ export class PasswordResetService {
     private readonly customers: CustomerRepository,
     private readonly resets: PasswordResetRepository,
     private readonly auth: AuthenticationService,
+    private readonly emailVerification: EmailVerificationService,
     private readonly emails: EmailSender,
     private readonly rateLimiter: RateLimiter,
     private readonly now: () => Date = () => new Date()
@@ -53,13 +55,17 @@ export class PasswordResetService {
     await this.emails.send(passwordResetEmail(customer.email, customer.name, link, LINK_MINUTES));
   }
 
-  /** Sets the new password, signs out every device, and signs this browser in */
+  /**
+   * Sets the new password, signs out every device, and signs this browser in. Opening the link
+   * also confirms the email address.
+   */
   async reset(token: string, newPassword: string, userAgent: string): Promise<SignedIn> {
     const customerId = await this.resets.consume(sha256(token), this.now());
     const customer = customerId ? await this.customers.findById(customerId) : null;
     if (!customer) throw new ValidationError("This reset link has expired or was already used. Please ask for a new one.");
     await this.auth.setPassword(customer, newPassword);
     await this.resets.deleteForCustomer(customer.id);
-    return { customer, session: await this.auth.startSession(customer.id, userAgent) };
+    const updated = await this.emailVerification.afterPasswordReset(customer);
+    return { customer: updated, session: await this.auth.startSession(customer.id, userAgent) };
   }
 }

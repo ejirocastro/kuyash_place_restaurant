@@ -18,6 +18,8 @@ export const passwordResetRequestSchema = z.object({ email: emailSchema });
 
 export const passwordResetSchema = z.object({ token: z.string().min(20).max(200), password: newPassword });
 
+export const emailVerificationSchema = z.object({ token: z.string().min(20).max(200) });
+
 export const changePasswordSchema = z.object({ currentPassword: enteredPassword, newPassword });
 
 export const profileChangeSchema = z.object({

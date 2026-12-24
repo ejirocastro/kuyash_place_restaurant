@@ -1,6 +1,5 @@
 import { pageMetadata } from "@/lib/seo";
-import { currentCustomer } from "@/server/modules/accounts/customer-session";
-import { presentCustomer } from "@/server/modules/accounts/customer.presenter";
+import { currentCustomer, presentAccount } from "@/server/modules/accounts/customer-session";
 import AccountPageClient from "./AccountPageClient";
 import AccountSignedOut from "./AccountSignedOut";
 
@@ -15,5 +14,5 @@ export default async function Page() {
   // If the database can't be reached, show the sign-in screen; signing in then explains the problem
   const signedIn = await currentCustomer().catch(() => null);
   if (!signedIn) return <AccountSignedOut />;
-  return <AccountPageClient initialCustomer={presentCustomer(signedIn.customer)} />;
+  return <AccountPageClient initialCustomer={presentAccount(signedIn.customer)} />;
 }

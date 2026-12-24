@@ -11,8 +11,10 @@ import { SharpImageProcessor } from "@/server/infrastructure/images/sharp-image-
 import { GridFsPhotoStore } from "@/server/infrastructure/storage/gridfs-photo-store";
 import { AuthenticationService } from "@/server/modules/accounts/authentication.service";
 import { CustomerService } from "@/server/modules/accounts/customer.service";
+import { EmailVerificationService } from "@/server/modules/accounts/email-verification.service";
 import {
   MongoCustomerRepository,
+  MongoEmailVerificationRepository,
   MongoPasswordResetRepository,
   MongoSessionRepository,
 } from "@/server/modules/accounts/mongo-account.repositories";
@@ -55,6 +57,7 @@ function build() {
 
   const customers = new MongoCustomerRepository(database);
   const auth = new AuthenticationService(customers, new MongoSessionRepository(database), new ScryptPasswordHasher(), rateLimiter, emails);
+  const emailVerification = new EmailVerificationService(customers, new MongoEmailVerificationRepository(database), emails, rateLimiter);
 
   // Subscribers to what happens. Add email, SMS or push alerts here without touching the services.
   const staffActivity = new StaffActivityService(new MongoActivityRepository(database));
@@ -84,8 +87,9 @@ function build() {
     // Shorter than a staff session: editing prices shouldn't stay unlocked on a shared till all day
     managerAuth: new StaffAuthService(signer, settings.managerPassword, "manager", 4),
     auth,
-    passwordResets: new PasswordResetService(customers, new MongoPasswordResetRepository(database), auth, emails, rateLimiter),
-    customers: new CustomerService(customers, auth),
+    emailVerification,
+    passwordResets: new PasswordResetService(customers, new MongoPasswordResetRepository(database), auth, emailVerification, emails, rateLimiter),
+    customers: new CustomerService(customers, auth, emailVerification),
     rateLimiter,
     health: new HealthService(database),
   };

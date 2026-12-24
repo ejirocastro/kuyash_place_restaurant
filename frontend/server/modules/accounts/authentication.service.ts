@@ -48,6 +48,8 @@ export class AuthenticationService {
       phone: "",
       birthday: "",
       passwordHash: await this.hasher.hash(input.password),
+      emailVerifiedAt: null,
+      pendingEmail: null,
       addresses: [],
       preferences: DEFAULT_PREFERENCES,
       passwordChangedAt: now,

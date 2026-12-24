@@ -20,4 +20,6 @@ export const RATE_LIMITS = {
   passwordResetRequest: { bucket: "reset-request", max: 10, windowSeconds: 900 },
   passwordReset: { bucket: "reset", max: 20, windowSeconds: 900 },
   passwordCheck: { bucket: "password-check", max: 10, windowSeconds: 900 },
+  confirmEmail: { bucket: "confirm-email", max: 30, windowSeconds: 900 },
+  resendEmailVerification: { bucket: "verify-resend", max: 10, windowSeconds: 900 },
 } satisfies Record<string, RateLimitRule>;

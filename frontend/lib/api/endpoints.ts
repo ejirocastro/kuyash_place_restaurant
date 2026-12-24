@@ -22,11 +22,17 @@ export const endpoints = {
     session: `${BASE}/auth/session`,
     passwordReset: `${BASE}/auth/password-reset`,
     passwordResetConfirm: `${BASE}/auth/password-reset/confirm`,
+    /** POST: open a confirm-your-email link */
+    emailVerification: `${BASE}/auth/email-verification`,
   },
 
   account: {
     profile: `${BASE}/account`,
     password: `${BASE}/account/password`,
+    /** POST: send a new confirmation link */
+    emailVerification: `${BASE}/account/email-verification`,
+    /** DELETE: keep the current email and drop the pending one */
+    emailChange: `${BASE}/account/email-change`,
     sessions: `${BASE}/account/sessions`,
     addresses: `${BASE}/account/addresses`,
     address: (addressId: string) => `${BASE}/account/addresses/${id(addressId)}`,

@@ -4,9 +4,14 @@ import { RATE_LIMITS } from "@/server/http/rate-limits";
 import { readJson, siteOrigin } from "@/server/http/request";
 import { created, ok } from "@/server/http/responses";
 import { route } from "@/server/http/route";
-import { passwordResetRequestSchema, passwordResetSchema, registerSchema, signInSchema } from "./account.schemas";
-import { clearSessionCookie, currentCustomer, sessionToken, setSessionCookie } from "./customer-session";
-import { presentCustomer } from "./customer.presenter";
+import {
+  emailVerificationSchema,
+  passwordResetRequestSchema,
+  passwordResetSchema,
+  registerSchema,
+  signInSchema,
+} from "./account.schemas";
+import { clearSessionCookie, currentCustomer, presentAccount, sessionToken, setSessionCookie } from "./customer-session";
 
 const userAgent = (request: Request) => request.headers.get("user-agent") ?? "";
 
@@ -15,20 +20,21 @@ export const authController = {
   register: route({ access: "public", rateLimit: RATE_LIMITS.register }, async ({ request }) => {
     const { customer, session } = await services().auth.register(await readJson(request, registerSchema), userAgent(request));
     await setSessionCookie(session);
-    return created({ customer: presentCustomer(customer) });
+    await services().emailVerification.sendAfterSignUp(customer, siteOrigin(request));
+    return created({ customer: presentAccount(customer) });
   }),
 
   /** POST /api/v1/auth/session — sign in */
   signIn: route({ access: "public", rateLimit: RATE_LIMITS.signIn }, async ({ request }) => {
     const { customer, session } = await services().auth.signIn(await readJson(request, signInSchema), userAgent(request));
     await setSessionCookie(session);
-    return ok({ customer: presentCustomer(customer) });
+    return ok({ customer: presentAccount(customer) });
   }),
 
   /** GET /api/v1/auth/session — who is signed in on this browser, if anyone */
   current: route({ access: "public" }, async () => {
     const signedIn = await currentCustomer();
-    return ok({ customer: signedIn ? presentCustomer(signedIn.customer) : null });
+    return ok({ customer: signedIn ? presentAccount(signedIn.customer) : null });
   }),
 
   /** DELETE /api/v1/auth/session — sign out this browser */
@@ -50,6 +56,12 @@ export const authController = {
     const { token, password } = await readJson(request, passwordResetSchema);
     const { customer, session } = await services().passwordResets.reset(token, password, userAgent(request));
     await setSessionCookie(session);
-    return ok({ customer: presentCustomer(customer) });
+    return ok({ customer: presentAccount(customer) });
+  }),
+
+  /** POST /api/v1/auth/email-verification — opens a confirm-your-email link (no sign-in needed) */
+  confirmEmail: route({ access: "public", rateLimit: RATE_LIMITS.confirmEmail }, async ({ request }) => {
+    const { token } = await readJson(request, emailVerificationSchema);
+    return ok(await services().emailVerification.confirm(token));
   }),
 };

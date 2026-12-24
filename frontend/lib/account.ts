@@ -28,6 +28,12 @@ export interface CustomerProfile {
   id: string;
   name: string;
   email: string;
+  /** Whether the customer has opened the confirmation link sent to `email` */
+  emailVerified: boolean;
+  /** A new address waiting to be confirmed; `email` stays in use until then */
+  pendingEmail: string | null;
+  /** False when the site can't send email yet, so there's nothing to confirm */
+  emailVerificationAvailable: boolean;
   phone: string;
   /** YYYY-MM-DD, or empty */
   birthday: string;

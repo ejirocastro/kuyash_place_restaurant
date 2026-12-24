@@ -2,14 +2,25 @@ import "server-only";
 import type { IndexDescription } from "mongodb";
 import { ConflictError } from "@/server/core/errors";
 import { MongoRepository, isDuplicateKeyError } from "@/server/infrastructure/database/mongo-repository";
-import type { CustomerRepository, PasswordResetRepository, SessionRepository } from "./account.repositories";
-import type { Customer, CustomerChange, CustomerSession, PasswordResetToken } from "./customer.entity";
+import type {
+  CustomerRepository,
+  EmailVerificationRepository,
+  PasswordResetRepository,
+  SessionRepository,
+} from "./account.repositories";
+import type { Customer, CustomerChange, CustomerSession, EmailVerificationToken, PasswordResetToken } from "./customer.entity";
 
 const EMAIL_TAKEN = "An account with this email already exists. Sign in instead, or reset your password.";
 
 type CustomerDocument = Omit<Customer, "id"> & { _id: string };
 
-const toCustomer = ({ _id, ...rest }: CustomerDocument): Customer => ({ id: _id, ...rest });
+// Accounts made before email confirmation existed have neither field: they count as unconfirmed
+const toCustomer = ({ _id, ...rest }: CustomerDocument): Customer => ({
+  id: _id,
+  ...rest,
+  emailVerifiedAt: rest.emailVerifiedAt ?? null,
+  pendingEmail: rest.pendingEmail ?? null,
+});
 
 export class MongoCustomerRepository extends MongoRepository<CustomerDocument> implements CustomerRepository {
   protected readonly collectionName = "customers";
@@ -103,6 +114,35 @@ export class MongoPasswordResetRepository extends MongoRepository<ResetDocument>
     // Deleting it in the same step means two clicks on one link can't both succeed
     const document = await (await this.collection()).findOneAndDelete({ _id: tokenHash, expiresAt: { $gt: now } });
     return document?.customerId ?? null;
+  }
+
+  async deleteForCustomer(customerId: string): Promise<void> {
+    await (await this.collection()).deleteMany({ customerId });
+  }
+}
+
+type VerificationDocument = Omit<EmailVerificationToken, "tokenHash"> & { _id: string };
+
+export class MongoEmailVerificationRepository
+  extends MongoRepository<VerificationDocument>
+  implements EmailVerificationRepository
+{
+  protected readonly collectionName = "email_verifications";
+  protected readonly indexes: IndexDescription[] = [
+    { key: { expiresAt: 1 }, name: "expire_verifications", expireAfterSeconds: 0 },
+    { key: { customerId: 1 }, name: "customer" },
+  ];
+
+  async create({ tokenHash, ...rest }: EmailVerificationToken): Promise<void> {
+    await (await this.collection()).insertOne({ _id: tokenHash, ...rest });
+  }
+
+  async consume(tokenHash: string, now: Date): Promise<EmailVerificationToken | null> {
+    // Deleting it in the same step means two clicks on one link can't both succeed
+    const document = await (await this.collection()).findOneAndDelete({ _id: tokenHash, expiresAt: { $gt: now } });
+    if (!document) return null;
+    const { _id, ...rest } = document;
+    return { tokenHash: _id, ...rest };
   }
 
   async deleteForCustomer(customerId: string): Promise<void> {

@@ -77,6 +77,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, defaultMode = "l
   const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [confirmEmailTo, setConfirmEmailTo] = useState("");
 
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -153,8 +154,11 @@ export default function AuthModal({ isOpen, onClose, onSuccess, defaultMode = "l
     try {
       const customer = await authenticate(view, values);
       signedIn(customer);
+      const linkSent = view === "register" && customer.emailVerificationAvailable && !customer.emailVerified;
+      setConfirmEmailTo(linkSent ? customer.email : "");
       setSuccess(true);
-      successTimer.current = setTimeout(() => (onSuccess ? onSuccess(customer) : onClose()), 900);
+      // Long enough to read where the confirmation link went
+      successTimer.current = setTimeout(() => (onSuccess ? onSuccess(customer) : onClose()), linkSent ? 2600 : 900);
     } catch (err) {
       setGlobalError(errorMessage(err));
     } finally {
@@ -228,6 +232,11 @@ export default function AuthModal({ isOpen, onClose, onSuccess, defaultMode = "l
                   <p className="mt-1.5 text-sm text-text-muted">
                     {isRegister ? "Welcome to Kuyash Place." : "Good to see you again."}
                   </p>
+                  {isRegister && confirmEmailTo && (
+                    <p className="mt-4 text-sm text-text-muted break-words">
+                      We&apos;ve sent a link to <strong className="text-black">{confirmEmailTo}</strong> to confirm your email.
+                    </p>
+                  )}
                 </motion.div>
               ) : (
                 <motion.div key="content" exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
